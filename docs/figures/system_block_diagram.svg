@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 700" width="1180" height="700" font-family="Helvetica,Arial,sans-serif">
+<defs>
+  <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#44506b"/>
+  </marker>
+  <style>
+    .se   { fill:#e8f0fb; stroke:#1a4d8f; stroke-width:2; }
+    .ee   { fill:#e6f6ea; stroke:#1d7a45; stroke-width:2; }
+    .src  { fill:#fdf3e3; stroke:#b5821f; stroke-width:2; }
+    .ttl  { font-size:13.5px; font-weight:700; fill:#13233d; }
+    .sub  { font-size:11px;   fill:#4a5a74; }
+    .io   { font-size:10px;   fill:#6b7a90; font-style:italic; }
+    .own  { font-size:9.5px;  font-weight:700; }
+    .flow { stroke:#44506b; stroke-width:2; fill:none; marker-end:url(#ar); }
+    .lbl  { font-size:10px; fill:#44506b; }
+    .hd   { font-size:19px; font-weight:700; fill:#13233d; }
+    .cap  { font-size:11.5px; fill:#5a6b85; }
+  </style>
+</defs>
+
+<text x="24" y="32" class="hd">Digital Twin Smart Microgrid EMS — System Block Diagram</text>
+<text x="24" y="52" class="cap">Data flow from raw sources to the operator dashboard. Colour = owning discipline.</text>
+
+<!-- legend -->
+<rect x="820" y="22" width="14" height="14" class="src"/><text x="840" y="34" class="sub">Data source</text>
+<rect x="820" y="42" width="14" height="14" class="se"/><text x="840" y="54" class="sub">Software Eng. (SE)</text>
+<rect x="990" y="42" width="14" height="14" class="ee"/><text x="1010" y="54" class="sub">Electrical Eng. (EE)</text>
+
+<!-- ===== column 1: sources ===== -->
+<rect x="24" y="92"  width="226" height="76" rx="8" class="src"/>
+<text x="38" y="113" class="ttl">B1 · PVGIS-SARAH3</text>
+<text x="38" y="130" class="sub">24.550°N / 46.900°E, 2022–23</text>
+<text x="38" y="145" class="sub">Irradiance + ambient temp</text>
+<text x="38" y="160" class="io">out: 17,520 hourly rows</text>
+
+<rect x="24" y="186" width="226" height="76" rx="8" class="src"/>
+<text x="38" y="207" class="ttl">B2 · UCI Steel Plant</text>
+<text x="38" y="224" class="sub">Real metered load, 15-min</text>
+<text x="38" y="239" class="sub">Weekday production profile</text>
+<text x="38" y="254" class="io">out: 35,040 records</text>
+
+<rect x="24" y="280" width="226" height="76" rx="8" class="src"/>
+<text x="38" y="301" class="ttl">B3 · SEC Tariff</text>
+<text x="38" y="318" class="sub">Energy 0.23 SAR/kWh</text>
+<text x="38" y="333" class="sub">Fixed charge by breaker band</text>
+<text x="38" y="348" class="io">out: rate constants</text>
+
+<!-- ===== column 2: merge ===== -->
+<rect x="312" y="152" width="236" height="134" rx="8" class="se"/>
+<text x="326" y="175" class="ttl">B4 · Data Merge + PV Model</text>
+<text x="326" y="193" class="sub">01_build_dataset.py</text>
+<text x="326" y="211" class="sub">• UTC → Riyadh (+3 h)</text>
+<text x="326" y="226" class="sub">• NOCT cell-temp derating</text>
+<text x="326" y="241" class="sub">• interval-END correction</text>
+<text x="326" y="256" class="sub">• hourly aggregation</text>
+<text x="326" y="274" class="io">out: microgrid_24h_dataset.csv</text>
+<text x="528" y="170" class="own" fill="#1a4d8f" text-anchor="end">SE</text>
+
+<!-- ===== column 3: optimiser + battery ===== -->
+<rect x="610" y="92" width="236" height="96" rx="8" class="ee"/>
+<text x="624" y="114" class="ttl">B5 · Battery Physics Model</text>
+<text x="624" y="132" class="sub">SOC update, η 96 % round-trip</text>
+<text x="624" y="147" class="sub">5 %–95 % safety envelope</text>
+<text x="624" y="162" class="sub">0.5 C inverter limit (250 kW)</text>
+<text x="624" y="180" class="io">in: dispatch → out: SOC trajectory</text>
+<text x="826" y="110" class="own" fill="#1d7a45" text-anchor="end">EE</text>
+
+<rect x="610" y="206" width="236" height="124" rx="8" class="se"/>
+<text x="624" y="229" class="ttl">B6 · AI Optimisation Engine</text>
+<text x="624" y="247" class="sub">02_simulate_ems.py</text>
+<text x="624" y="265" class="sub">A· binary search min cap</text>
+<text x="624" y="280" class="sub">B· 2-D economic cap search</text>
+<text x="624" y="295" class="sub">C· look-ahead dispatch</text>
+<text x="624" y="318" class="io">out: 24 × kW schedule, cap 121.5 kW</text>
+<text x="826" y="224" class="own" fill="#1a4d8f" text-anchor="end">SE</text>
+
+<rect x="610" y="348" width="236" height="104" rx="8" class="se"/>
+<text x="624" y="371" class="ttl">B7 · Billing + Verification</text>
+<text x="624" y="389" class="sub">Energy tiers + breaker bands</text>
+<text x="624" y="404" class="sub">7 automated constraint checks</text>
+<text x="624" y="419" class="sub">Runtime 7.2 ± 0.2 ms (n=30)</text>
+<text x="624" y="440" class="io">out: comparison.csv · summary.json</text>
+<text x="826" y="366" class="own" fill="#1a4d8f" text-anchor="end">SE</text>
+
+<!-- ===== column 4: consumers ===== -->
+<rect x="908" y="206" width="248" height="104" rx="8" class="ee"/>
+<text x="922" y="229" class="ttl">B8 · Electrical Validation</text>
+<text x="922" y="247" class="sub">Power-flow &amp; voltage stability</text>
+<text x="922" y="262" class="sub">Bus voltage within ±20 %</text>
+<text x="922" y="277" class="sub">SOC floor never breached</text>
+<text x="922" y="298" class="io">in: hourly_dispatch_ai.csv</text>
+<text x="1136" y="224" class="own" fill="#1d7a45" text-anchor="end">EE</text>
+
+<rect x="908" y="348" width="248" height="104" rx="8" class="se"/>
+<text x="922" y="371" class="ttl">B9 · Web Dashboard</text>
+<text x="922" y="389" class="sub">Advisory UI (read-only)</text>
+<text x="922" y="404" class="sub">KPI cards · 24-h chart · table</text>
+<text x="922" y="419" class="sub">Plain-language recommendation</text>
+<text x="922" y="440" class="io">in: dispatch.csv + summary.json</text>
+<text x="1136" y="366" class="own" fill="#1a4d8f" text-anchor="end">SE</text>
+
+<!-- ===== flows ===== -->
+<path class="flow" d="M250,130 L282,130 L282,205 L310,205"/>
+<path class="flow" d="M250,224 L310,224"/>
+<path class="flow" d="M250,318 L282,318 L282,243 L310,243"/>
+
+<path class="flow" d="M548,200 L580,200 L580,140 L608,140"/>
+<path class="flow" d="M548,238 L580,238 L580,250 L608,250"/>
+<text x="556" y="192" class="lbl">24 × kW, 24 × PV factor, tariff</text>
+
+<path class="flow" d="M728,188 L728,204"/>
+<path class="flow" d="M742,204 L742,188" stroke-dasharray="4 3"/>
+<text x="752" y="200" class="lbl">SOC ⇄ dispatch</text>
+
+<path class="flow" d="M728,330 L728,346"/>
+<path class="flow" d="M846,268 L906,268"/>
+<path class="flow" d="M846,400 L906,400"/>
+<path class="flow" d="M846,392 L876,392 L876,290 L906,290"/>
+
+<!-- footer note -->
+<rect x="24" y="500" width="1132" height="76" rx="8" fill="#f6f9fc" stroke="#dde3ec"/>
+<text x="40" y="524" class="ttl">Interface contract (B7 → B8, B9)</text>
+<text x="40" y="544" class="sub">hourly_dispatch_ai.csv — 24 rows: Hour · Load_kW · Solar_PV_kW · Battery_kW_pos_discharge (+ discharge / − charge) · SOC_pct · Grid_Import_kW · Tariff_SAR_kWh</text>
+<text x="40" y="562" class="sub">results_summary.json — per-scenario bill, peak kW, breaker A, fixed band, plus 7 verification flags.  Storage: local files, UTF-8, RFC 4180 / RFC 8259. No cloud, no database.</text>
+
+<text x="24" y="612" class="cap">Result: Grid-only 773.42 SAR/day @ 282.0 kW  →  Rule-Based 486.89 SAR/day @ 203.9 kW  →  AI 462.90 SAR/day @ 121.5 kW (196 A, 500 SAR/month band).</text>
+<text x="24" y="632" class="cap">AI vs Rule-Based: −4.9 % bill, −40.4 % peak ≈ 8,756 SAR/year.   AI vs Grid-only: −40.1 % bill, −56.9 % peak.   All 7 constraint checks PASS.</text>
+</svg>

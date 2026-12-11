@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 590" width="980" height="590" class="t">
+<style>
+.ax{stroke:#c9d2e0;stroke-width:1}.axb{stroke:#6b7a90;stroke-width:1.5}
+.gl{stroke:#eef2f7;stroke-width:1}
+.t{font-family:Helvetica,Arial,sans-serif}
+.hd{font-size:17px;font-weight:700;fill:#13233d}
+.sb{font-size:11.5px;fill:#5a6b85}
+.lb{font-size:11px;fill:#44506b}.lbs{font-size:10px;fill:#6b7a90}
+.vl{font-size:11.5px;font-weight:700;fill:#13233d}
+.lg{font-size:11px;fill:#44506b}
+</style>
+<rect width="980" height="590" fill="#fff"/>
+<text x="24" y="30" class="hd">Figure 2 — 24-Hour Power Flow and Battery State under AI Control</text>
+<text x="24" y="50" class="sb">Riyadh industrial facility · 150 kWp PV · 500 kWh BESS · SEC industrial tariff</text>
+<line x1="70" y1="362.0" x2="920" y2="362.0" class="gl"/>
+<text x="62" y="366.0" class="lbs" text-anchor="end">0</text>
+<line x1="70" y1="317.0" x2="920" y2="317.0" class="gl"/>
+<text x="62" y="321.0" class="lbs" text-anchor="end">50</text>
+<line x1="70" y1="272.0" x2="920" y2="272.0" class="gl"/>
+<text x="62" y="276.0" class="lbs" text-anchor="end">100</text>
+<line x1="70" y1="227.0" x2="920" y2="227.0" class="gl"/>
+<text x="62" y="231.0" class="lbs" text-anchor="end">150</text>
+<line x1="70" y1="182.0" x2="920" y2="182.0" class="gl"/>
+<text x="62" y="186.0" class="lbs" text-anchor="end">200</text>
+<line x1="70" y1="137.0" x2="920" y2="137.0" class="gl"/>
+<text x="62" y="141.0" class="lbs" text-anchor="end">250</text>
+<line x1="70" y1="92.0" x2="920" y2="92.0" class="gl"/>
+<text x="62" y="96.0" class="lbs" text-anchor="end">300</text>
+<text x="26" y="227" class="lb" transform="rotate(-90 26 227)" text-anchor="middle">Power (kW)</text>
+<line x1="70" y1="362" x2="920" y2="362" class="axb"/>
+<text x="70.0" y="378" class="lbs" text-anchor="middle">00</text>
+<text x="143.9" y="378" class="lbs" text-anchor="middle">02</text>
+<text x="217.8" y="378" class="lbs" text-anchor="middle">04</text>
+<text x="291.7" y="378" class="lbs" text-anchor="middle">06</text>
+<text x="365.7" y="378" class="lbs" text-anchor="middle">08</text>
+<text x="439.6" y="378" class="lbs" text-anchor="middle">10</text>
+<text x="513.5" y="378" class="lbs" text-anchor="middle">12</text>
+<text x="587.4" y="378" class="lbs" text-anchor="middle">14</text>
+<text x="661.3" y="378" class="lbs" text-anchor="middle">16</text>
+<text x="735.2" y="378" class="lbs" text-anchor="middle">18</text>
+<text x="809.1" y="378" class="lbs" text-anchor="middle">20</text>
+<text x="883.0" y="378" class="lbs" text-anchor="middle">22</text>
+<path d="M70.0,362.0 L107.0,362.0 L143.9,362.0 L180.9,362.0 L217.8,362.0 L254.8,362.0 L291.7,356.4 L328.7,328.5 L365.7,293.5 L402.6,264.8 L439.6,244.7 L476.5,229.9 L513.5,227.0 L550.4,234.9 L587.4,250.6 L624.3,273.6 L661.3,302.6 L698.3,334.0 L735.2,358.0 L772.2,362.0 L809.1,362.0 L846.1,362.0 L883.0,362.0 L920.0,362.0 L920.0,362.0 L70.0,362.0 Z" fill="#d99008" opacity="0.18"/>
+<line x1="70" y1="252.7" x2="920" y2="252.7" stroke="#1d7a45" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="76" y="245.7" class="lb" fill="#1d7a45">AI grid cap 121.5 kW (196 A)</text>
+<path d="M70.0,333.4 L107.0,311.8 L143.9,314.6 L180.9,314.9 L217.8,315.2 L254.8,346.5 L291.7,352.0 L328.7,362.0 L365.7,206.9 L402.6,205.4 L439.6,235.7 L476.5,247.2 L513.5,362.0 L550.4,335.2 L587.4,301.1 L624.3,281.0 L661.3,248.7 L698.3,283.3 L735.2,191.9 L772.2,178.5 L809.1,200.8 L846.1,317.2 L883.0,326.6 L920.0,328.2" fill="none" stroke="#9aa7bb" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round"/>
+<path d="M70.0,333.4 L107.0,343.3 L143.9,346.1 L180.9,346.4 L217.8,346.7 L254.8,346.5 L291.7,346.4 L328.7,342.7 L365.7,138.4 L402.6,108.2 L439.6,118.4 L476.5,115.2 L513.5,333.1 L550.4,136.1 L587.4,117.6 L624.3,120.6 L661.3,117.4 L698.3,183.3 L735.2,187.9 L772.2,178.5 L809.1,200.8 L846.1,317.2 L883.0,326.6 L920.0,328.2" fill="none" stroke="#7a5bd0" stroke-width="2"  stroke-linejoin="round"/>
+<path d="M70.0,362.0 L107.0,362.0 L143.9,362.0 L180.9,362.0 L217.8,362.0 L254.8,362.0 L291.7,356.4 L328.7,328.5 L365.7,293.5 L402.6,264.8 L439.6,244.7 L476.5,229.9 L513.5,227.0 L550.4,234.9 L587.4,250.6 L624.3,273.6 L661.3,302.6 L698.3,334.0 L735.2,358.0 L772.2,362.0 L809.1,362.0 L846.1,362.0 L883.0,362.0 L920.0,362.0" fill="none" stroke="#d99008" stroke-width="2"  stroke-linejoin="round"/>
+<path d="M70.0,252.7 L107.0,252.7 L143.9,306.5 L180.9,346.4 L217.8,346.7 L254.8,346.5 L291.7,352.0 L328.7,362.0 L365.7,252.7 L402.6,252.7 L439.6,252.7 L476.5,252.7 L513.5,362.0 L550.4,263.0 L587.4,252.7 L624.3,252.7 L661.3,252.7 L698.3,252.7 L735.2,252.7 L772.2,252.7 L809.1,252.7 L846.1,317.2 L883.0,326.6 L920.0,328.2" fill="none" stroke="#1d7a45" stroke-width="2.6"  stroke-linejoin="round"/>
+<circle cx="513.5" cy="333.1" r="4.5" fill="#7a5bd0"/>
+<line x1="513.5" y1="339.1" x2="513.5" y2="359.1" stroke="#7a5bd0" stroke-width="1"/>
+<rect x="424.5" y="359.1" width="178" height="17" rx="3" fill="#fff" opacity="0.9"/>
+<text x="513.5" y="371.1" class="lbs" text-anchor="middle" fill="#7a5bd0">12:00 lunch shutdown — 32 kW</text>
+<circle cx="772.2" cy="178.5" r="4.5" fill="#6b7a90"/>
+<text x="762.2" y="168.5" class="lbs" text-anchor="end">19:00 true peak — Rule-Based 203.9 kW</text>
+<line x1="78" y1="102" x2="104" y2="102" stroke="#7a5bd0" stroke-width="2.4" />
+<text x="110" y="106" class="lg">Facility load</text>
+<line x1="278" y1="102" x2="304" y2="102" stroke="#d99008" stroke-width="2.4" />
+<text x="310" y="106" class="lg">Solar PV</text>
+<line x1="478" y1="102" x2="504" y2="102" stroke="#1d7a45" stroke-width="2.4" />
+<text x="510" y="106" class="lg">Grid import — AI</text>
+<line x1="678" y1="102" x2="704" y2="102" stroke="#9aa7bb" stroke-width="2.4" stroke-dasharray="5 4"/>
+<text x="710" y="106" class="lg">Grid import — Rule-Based</text>
+<text x="70" y="418" class="vl">Battery state of charge (%)</text>
+<line x1="70" y1="434.5" x2="920" y2="434.5" stroke="#d05b5b" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="926" y="438.5" class="lbs" fill="#b04646">95 % ceiling</text>
+<line x1="70" y1="515.5" x2="920" y2="515.5" stroke="#d05b5b" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="926" y="519.5" class="lbs" fill="#b04646">5 % floor</text>
+<path d="M70.0,459.5 L107.0,442.1 L143.9,434.5 L180.9,434.5 L217.8,434.5 L254.8,434.5 L291.7,434.5 L328.7,434.5 L365.7,444.0 L402.6,453.9 L439.6,457.4 L476.5,458.6 L513.5,438.2 L550.4,438.1 L587.4,443.1 L624.3,452.1 L661.3,468.0 L698.3,476.6 L735.2,489.2 L772.2,504.7 L809.1,515.5 L846.1,515.5 L883.0,515.5 L920.0,515.5 L920.0,520.0 L70.0,520.0 Z" fill="#3fa7d6" opacity="0.15"/>
+<path d="M70.0,459.5 L107.0,442.1 L143.9,434.5 L180.9,434.5 L217.8,434.5 L254.8,434.5 L291.7,434.5 L328.7,434.5 L365.7,444.0 L402.6,453.9 L439.6,457.4 L476.5,458.6 L513.5,438.2 L550.4,438.1 L587.4,443.1 L624.3,452.1 L661.3,468.0 L698.3,476.6 L735.2,489.2 L772.2,504.7 L809.1,515.5 L846.1,515.5 L883.0,515.5 L920.0,515.5" fill="none" stroke="#3fa7d6" stroke-width="2.4" stroke-linejoin="round"/>
+<line x1="70" y1="520" x2="920" y2="520" class="axb"/>
+<text x="70.0" y="536" class="lbs" text-anchor="middle">00</text>
+<text x="143.9" y="536" class="lbs" text-anchor="middle">02</text>
+<text x="217.8" y="536" class="lbs" text-anchor="middle">04</text>
+<text x="291.7" y="536" class="lbs" text-anchor="middle">06</text>
+<text x="365.7" y="536" class="lbs" text-anchor="middle">08</text>
+<text x="439.6" y="536" class="lbs" text-anchor="middle">10</text>
+<text x="513.5" y="536" class="lbs" text-anchor="middle">12</text>
+<text x="587.4" y="536" class="lbs" text-anchor="middle">14</text>
+<text x="661.3" y="536" class="lbs" text-anchor="middle">16</text>
+<text x="735.2" y="536" class="lbs" text-anchor="middle">18</text>
+<text x="809.1" y="536" class="lbs" text-anchor="middle">20</text>
+<text x="883.0" y="536" class="lbs" text-anchor="middle">22</text>
+<text x="495" y="556" class="lb" text-anchor="middle">Hour of day (Riyadh local time)</text>
+<text x="24" y="580" class="lbs">Source: outputs/hourly_dispatch_ai.csv · SOC reaches exactly the 5 % floor at 20:00 — full utilisation, no violation</text>
+</svg>
