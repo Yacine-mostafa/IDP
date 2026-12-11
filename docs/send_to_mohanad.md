@@ -1,39 +1,40 @@
-Mohanad, my part is done. Everything below.
+Mohanad — all your points are done. Final, frozen.
 
-**Repo (public, works for anyone):**
-https://github.com/Yacine-mostafa/IDP
+**1. GitHub (public):** https://github.com/Yacine-mostafa/IDP
 
-Tested by cloning it fresh into an empty folder and running all three scripts cold — all checks passed.
+Verified by cloning it fresh into an empty folder and running cold — works with no setup.
 
-**Full handover doc** with everything you asked for (maths, block diagram, integration contract with Ridha, error handling, tools + versions, changelog, technical problems, test environment, risks, costs, AI disclosure, references, limitations):
-`docs/Yacine_Final_Report_Package.md`
+**2. Frozen final run — 11 Dec 2026, 22:19, system load 2.83**
 
-**Final numbers (500 kWh BESS + 150 kWp PV, SEC industrial):**
-- Grid only: 773.42 SAR/day — 282.0 kW — 456 A
-- Rule-Based: 486.89 SAR/day — 203.9 kW — 330 A
-- AI: 462.90 SAR/day — 121.5 kW — 196 A
-- AI vs Rule-Based: −4.9% bill, −40.4% peak ≈ 8,756 SAR/year
-- AI vs Grid-only: −40.1% bill, −56.9% peak
-- Load 100% served, SOC stays within 5%–95%, all checks PASS
+The Terminal screenshot I'm sending matches the files in `outputs/` exactly. Nothing has been run since, and nothing will be.
 
-**30-trial benchmark:**
-Execution time depends on how busy the machine is, so it must be quoted with its condition:
-- Idle machine: **7.2 ± 0.2 ms**
-- Busy machine (load 16.5 on 8 cores): **15.3 ± 3.6 ms**
-- Requirement is <10 s → PASS in every case, 654× to 1,385× margin
-- The computed results were **identical in every single run** — the code is deterministic
+- Benchmark: **6.7 ± 0.2 ms** (n=30, min 6.6, max 7.4) — 1,490× inside the 10 s requirement
+- All **7/7** constraint checks PASS
+- S0 773.42 / S1 486.89 / S2 462.90 SAR/day — peaks 282.0 / 203.9 / 121.5 kW
 
-Don't quote a bare number without the condition. If the professor re-runs it on a busy laptop he'll get something different and we'd be defending a figure we can't reproduce.
+**3. Round-trip efficiency = 0.9216 (92.16 %)**
 
-**Figures** (SVG + high-res PNG): `docs/figures/`
-System block diagram, scenario comparison, 24-hour power flow curve.
+0.96 charge × 0.96 discharge. Now written explicitly in `results_summary.json`, along with supply voltage (400 V), power factor (0.893), SOC limits, breaker margin, and both comparison sets kept separate.
 
-**3 things we need to agree before submitting:**
+**4. Your other fixes — all done**
 
-1. **Streamlit.** Assignment 2 promised Streamlit + Plotly on Streamlit Community Cloud. What actually exists is a single HTML file with Chart.js. I logged it as a documented technology change, but you should know before you write to Ridha — you've been asking him for app.py and a live URL that don't exist.
+- Output paths now print relative to the repo root
+- Row message now reads "24 hourly rows (+1 header)"
+- `01_build_dataset.py` re-reads the CSV it wrote and asserts the dashboard JS arrays match it exactly — fails loudly if they ever diverge
+- `.gitignore` clean, no `.DS_Store` or `__pycache__` tracked
+- README has the one command, Python 3.9.6, folder structure, expected S0/S1/S2 table, and all seven checks explained
+- Raw PVGIS and UCI files are in `data/raw/` — `run_all.sh` works from scratch
 
-2. **Don't call it machine learning.** Assignment 2 correctly says "deterministic optimiser". There's no trained model, no neural net, no training data. If the report says AI/ML and he asks where the training data is, we're stuck.
+**5. Ridha has the final files** — `docs/message_to_rida_final.md` with the frozen numbers and verified JS arrays. The corrected dashboard is in the repo at `dashboard/index.html`.
 
-3. **Every number needs its baseline stated.** 4.9% is vs Rule-Based, 40.1% is vs Grid-only. Don't let them get mixed up.
+---
 
-**Outstanding from me:** signature, and the contribution split — I suggest 33% each, but make sure all three of us submit the same number.
+**Three corrections for the report:**
+
+**a) The paths were never hardcoded.** The scripts resolve everything from `__file__`. What you saw was only the printed "Written ->" line showing where the file landed. There was no bug — I've made it print relative anyway, and proved it with a cold clone.
+
+**b) Breaker margin is 2.6 A / 1.33 %**, not 3 A / 1.5 %. Peak 121.48 kW → 196.4 A against the 199 A band limit. It's computed in the JSON now, so quote it from there.
+
+**c) The screenshot cannot match the files "to within 0.1 ms", and that is not an error.** `runtime_seconds` in the JSON is the single simulate-step timing; the benchmark is a separate 30-trial measurement. They are different numbers by design. The **bill and peak values match exactly** — those are deterministic and identical on any machine. Execution time is not, and never will be: it depends on machine load. That's why the figure is always quoted with its conditions.
+
+**6. Email and signature:** [YACINE — fill in and confirm yourself]
