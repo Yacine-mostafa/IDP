@@ -33,6 +33,9 @@ No installation and no `pip install` required — Python 3 standard library only
 git clone https://github.com/Yacine-mostafa/IDP.git
 cd IDP
 
+./scripts/run_all.sh                    # runs everything, compact summary
+
+# or step by step:
 python3 scripts/01_build_dataset.py     # merge the 3 sources -> data/microgrid_24h_dataset.csv
 python3 scripts/02_simulate_ems.py      # run the 3-scenario benchmark -> outputs/
 python3 scripts/03_benchmark.py 30      # 30-trial execution-time test -> outputs/
