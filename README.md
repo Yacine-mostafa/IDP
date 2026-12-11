@@ -47,6 +47,30 @@ PV_KWP=200   python3 scripts/02_simulate_ems.py         # different array size
 OUTDIR=/tmp/run python3 scripts/02_simulate_ems.py      # write results elsewhere
 ```
 
+### Troubleshooting
+
+**`python3: command not found`**
+Python 3 is not on your PATH. On macOS install the Xcode command-line tools with
+`xcode-select --install`; on Windows install Python from python.org and tick
+*"Add Python to PATH"* during setup. Check with `python3 --version` (any 3.7+ works).
+On some Windows setups the command is `py` or `python` instead of `python3`.
+
+**`FileNotFoundError: ... data/raw/Steel_industry_data.csv`**
+You are running the script from the wrong directory. The scripts resolve data paths relative
+to the repository root, so `cd` into the cloned `IDP` folder first and run them as
+`python3 scripts/01_build_dataset.py` — not from inside `scripts/`.
+
+**`ModuleNotFoundError`**
+This should not happen: the project imports only the Python standard library. If you see it,
+you are running a modified copy, or a file named after a standard module (e.g. `csv.py`,
+`json.py`) is sitting in the working directory and shadowing the real one. Remove or rename it.
+
+**The numbers differ from the report**
+Check which tariff and capacities you ran with. The defaults are SEC industrial, 150 kWp PV
+and 500 kWh BESS; the environment variables `TARIFF`, `PV_KWP` and `BATT_KWH` override them.
+Execution *time* will legitimately differ on a loaded machine — see the note on measurement
+conditions below — but the computed bill and peak are deterministic and should match exactly.
+
 ---
 
 ## Folder structure
