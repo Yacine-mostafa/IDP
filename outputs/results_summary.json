@@ -1,6 +1,6 @@
 {
   "tariff": "industrial",
-  "runtime_seconds": 0.0105,
+  "runtime_seconds": 0.0153,
   "ai_cap_offpeak_kw": 121.48,
   "ai_cap_peak_hours_kw": 121.48,
   "ai_min_feasible_cap_kw": 120.6,

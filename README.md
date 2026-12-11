@@ -27,7 +27,13 @@ controller on both electricity cost and peak demand.
 
 ## Quick start
 
-No installation and no `pip install` required — Python 3 standard library only.
+**Python 3.9.6** (any 3.7+ works). **No installation, no `pip install`** — Python 3 standard library only.
+
+One command runs everything:
+
+```bash
+./scripts/run_all.sh
+```
 
 ```bash
 git clone https://github.com/Yacine-mostafa/IDP.git
