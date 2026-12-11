@@ -283,14 +283,15 @@ Re-running produces byte-identical outputs.
 
 | Statistic | Value |
 |---|---|
-| **Mean** | **7.2 ms** |
+| **Mean (idle machine)** | **7.2 ms** |
 | **Standard deviation** | **± 0.2 ms** |
+| **Mean (loaded machine, load avg 16.5)** | **15.3 ± 3.6 ms** |
 | Median | 7.1 ms |
 | Minimum | 7.0 ms |
 | Maximum | 8.0 ms |
 | Spread (max − min) | 1.0 ms |
 | Requirement | < 10 000 ms |
-| **Result** | **PASS — ~1,385× faster than required** |
+| **Result** | **PASS under every condition tested — between 654× and 1,385× faster than required** |
 
 **Measurement conditions: otherwise idle machine**, one untimed warm-up trial discarded.
 Stating the condition matters, because the mean and standard deviation are sensitive to
@@ -303,6 +304,7 @@ what else the operating system is doing. This was measured directly rather than 
 | B | busy (load avg ≈ 13 on 8 cores) | 9.1 ± 3.1 ms | 7.3 | 17.8 |
 | C | busy (load avg ≈ 13 on 8 cores) | 8.4 ± 2.0 ms | 7.1 | 15.8 |
 | D | busy (load avg ≈ 13 on 8 cores) | 14.5 ± 6.3 ms | 7.5 | 30.5 |
+| E (screenshot run) | very busy (load avg 16.5 on 8 cores) | 15.3 ± 3.6 ms | 9.6 | 23.8 |
 
 **The key observation: the minimum is stable at 7.0–7.5 ms in every run, regardless of
 load.** The minimum is therefore the best estimate of the algorithm's true compute time;
