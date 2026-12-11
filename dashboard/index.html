@@ -117,7 +117,7 @@
   <!-- Top Navigation Header -->
   <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-navy-950/90 backdrop-blur-md">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
-      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div class="flex flex-col lg:flex-row lg:flex-wrap lg:items-center lg:justify-between gap-3">
         <!-- Brand & Project Title -->
         <div class="flex items-center gap-3">
           <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500/20 to-emerald-500/20 border border-cyan-500/40 flex items-center justify-center shrink-0">
@@ -142,7 +142,7 @@
         </div>
 
         <!-- 3-Tab Navigation Bar -->
-        <nav class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1 lg:pb-0" aria-label="Primary Tabs">
+        <nav class="flex flex-wrap lg:flex-nowrap items-center gap-1.5 sm:gap-2 lg:overflow-x-visible lg:shrink-0 pb-1 lg:pb-0" aria-label="Primary Tabs">
           <button onclick="switchTab('tab-dashboard')" id="btn-tab-dashboard"
             class="tab-btn tab-btn-active whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-700/70 transition-all cursor-pointer flex items-center gap-2">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1375,7 +1375,8 @@
       document.getElementById('kpi-speed-sub').textContent =
         `Python optimiser, n=${bm.trials} (min ${bm.minMs.toFixed(1)} / max ${bm.maxMs.toFixed(1)} ms)`;
       const brEl = document.getElementById('kpi-speed-browser');
-      if (brEl) brEl.textContent = `Browser UI render: ${browserRenderMs.toFixed(2)} ms`;
+      if (brEl) brEl.textContent = 'Browser UI render: ' +
+        (browserRenderMs < 0.01 ? '<0.01' : browserRenderMs.toFixed(2)) + ' ms';
       setBadge('badge-speed', bm.meanMs < 10000);
 
       // Update Operational Telemetry
