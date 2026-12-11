@@ -403,16 +403,57 @@ def main():
             "ai_cap_peak_hours_kw": round(cap_pk, 2),
             "ai_min_feasible_cap_kw": round(cap_min, 2),
             "solar_curtailed_kwh": round(sum(curt2), 2),
-            "supply_voltage_v": SUPPLY_VOLTAGE_V, "power_factor": POWER_FACTOR,
+            # --- every constant stated explicitly: no hidden numbers in the code ---
+            "electrical": {
+                "supply_voltage_v": SUPPLY_VOLTAGE_V,
+                "power_factor": POWER_FACTOR,
+                "power_factor_source": "derived from the UCI dataset (mean lagging PF at peak production hours)",
+                "phases": 3,
+            },
+            "battery": {
+                "capacity_kwh": BATT_CAPACITY_KWH,
+                "c_rate": C_RATE,
+                "max_power_kw": MAX_POWER,
+                "charge_efficiency": ETA_CH,
+                "discharge_efficiency": ETA_DIS,
+                "round_trip_efficiency": round(ETA_CH * ETA_DIS, 4),
+                "round_trip_efficiency_pct": round(ETA_CH * ETA_DIS * 100, 2),
+                "soc_min_pct": SOC_MIN_PCT,
+                "soc_max_pct": SOC_MAX_PCT,
+                "initial_soc_pct": INITIAL_SOC_PCT,
+            },
+            "pv": {"capacity_kwp": PV_CAPACITY_KWP},
+            "breaker_margin": {
+                "ai_peak_kw": round(r2["peak_grid_kw"], 2),
+                "ai_required_amps": round(r2["breaker_amps"], 1),
+                "band_limit_amps": r2["breaker_bracket"],
+                "margin_amps": round(r2["breaker_bracket"] - r2["breaker_amps"], 1),
+                "margin_pct": round((r2["breaker_bracket"] - r2["breaker_amps"])
+                                    / r2["breaker_bracket"] * 100, 2),
+            },
+            # --- comparisons kept strictly separate so no baseline gets confused ---
+            "comparison_ai_vs_baseline_S2_vs_S0": {
+                "bill_reduction_pct": round((r0["total_bill"] - r2["total_bill"]) / r0["total_bill"] * 100, 2),
+                "peak_reduction_pct": round((r0["peak_grid_kw"] - r2["peak_grid_kw"]) / r0["peak_grid_kw"] * 100, 2),
+                "bill_saving_sar_day": round(r0["total_bill"] - r2["total_bill"], 2),
+            },
+            "comparison_ai_vs_rule_based_S2_vs_S1": {
+                "bill_reduction_pct": round((r1["total_bill"] - r2["total_bill"]) / r1["total_bill"] * 100, 2),
+                "peak_reduction_pct": round((r1["peak_grid_kw"] - r2["peak_grid_kw"]) / r1["peak_grid_kw"] * 100, 2),
+                "bill_saving_sar_day": round(r1["total_bill"] - r2["total_bill"], 2),
+                "bill_saving_sar_year": round((r1["total_bill"] - r2["total_bill"]) * 365, 0),
+                "peak_reduction_kw": round(r1["peak_grid_kw"] - r2["peak_grid_kw"], 2),
+            },
             "scenarios": {"baseline": r0, "rule_based": r1, "ai_digital_twin": r2},
             "bill_saving_vs_rule_sar_day": round(r1["total_bill"] - r2["total_bill"], 2),
             "peak_reduction_vs_rule_kw":   round(r1["peak_grid_kw"] - r2["peak_grid_kw"], 2),
             "verification": checks,
         }, f, indent=2)
 
-    print(f"\nWritten -> {out}/scenario_comparison.csv")
-    print(f"Written -> {out}/hourly_dispatch_ai.csv")
-    print(f"Written -> {out}/results_summary.json")
+    rel = os.path.relpath(out, ROOT)
+    print(f"\nWritten -> {rel}/scenario_comparison.csv")
+    print(f"Written -> {rel}/hourly_dispatch_ai.csv")
+    print(f"Written -> {rel}/results_summary.json")
     print("\nALL CHECKS PASSED" if all(checks.values()) else "\n*** SOME CHECKS FAILED ***")
 
 

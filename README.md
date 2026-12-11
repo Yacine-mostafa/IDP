@@ -80,6 +80,26 @@ and 500 kWh BESS; the environment variables `TARIFF`, `PV_KWP` and `BATT_KWH` ov
 Execution *time* will legitimately differ on a loaded machine — see the note on measurement
 conditions below — but the computed bill and peak are deterministic and should match exactly.
 
+### The seven automated constraint checks
+
+`02_simulate_ems.py` asserts all seven on every run and prints PASS/FAIL for each. A failure
+is fatal — the result is never reported as valid.
+
+| # | Check | What it proves |
+|---|---|---|
+| 1 | `R_energy_balance_closes` | For all 24 hours, `grid + solar + discharge = load + charge + curtailed`, within 0.5 kW. Nothing is created or lost. |
+| 2 | `R_soc_floor_>=5pct` | Battery never discharges below the 5 % safety floor. |
+| 3 | `R_soc_ceiling_<=95pct` | Battery never charges above the 95 % cell-protection ceiling. |
+| 4 | `R_load_100pct_served` | Grid import never goes negative — the facility load is met in full every hour, zero load shedding. |
+| 5 | `R_runtime_under_10s` | Total execution completes inside the 10-second requirement. |
+| 6 | `R_ai_beats_rule_on_bill` | The AI controller's daily bill is strictly lower than the rule-based controller's. |
+| 7 | `R_ai_beats_rule_on_peak` | The AI controller's peak grid demand is strictly lower than the rule-based controller's. |
+
+**Expected output: `7/7 constraint checks passed` and `ALL CHECKS PASSED`.**
+
+Note on timing: checks 1–4, 6 and 7 are deterministic and produce byte-identical results on
+any machine. Check 5 (runtime) is machine- and load-dependent — see the benchmark note below.
+
 ---
 
 ## Folder structure

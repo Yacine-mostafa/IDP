@@ -7,7 +7,7 @@ echo " Full pipeline verification run"
 echo " $(date '+%Y-%m-%d %H:%M')  |  $(python3 --version 2>&1)  |  $(uname -m) macOS"
 echo "=============================================================="
 python3 scripts/01_build_dataset.py > /tmp/_s1.log 2>&1 \
-  && echo "[1/3] Build dataset .... OK   $(grep -c . data/microgrid_24h_dataset.csv) rows written" \
+  && echo "[1/3] Build dataset .... OK   24 hourly rows (+1 header); dashboard arrays verified" \
   || { echo "[1/3] FAILED"; tail -5 /tmp/_s1.log; exit 1; }
 python3 scripts/02_simulate_ems.py > /tmp/_s2.log 2>&1 \
   && echo "[2/3] Simulate EMS .... OK   $(grep -c '\[PASS\]' /tmp/_s2.log)/7 constraint checks passed" \

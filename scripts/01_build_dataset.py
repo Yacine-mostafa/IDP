@@ -202,7 +202,20 @@ def main():
           f"{load_kw.index(max(load_kw)):02d}:00")
     solar_hours = [h for h in range(24) if pv_norm[h] > 0]
     print(f"Solar window       : {min(solar_hours):02d}:00 - {max(solar_hours):02d}:00")
-    print(f"\nWritten -> {out_path}")
+    print(f"\nWritten -> {os.path.relpath(out_path, ROOT)}   (24 hourly rows + 1 header)")
+
+    # Round-trip check: re-read the CSV we just wrote and confirm the dashboard
+    # arrays are generated from exactly that data, with no divergence.
+    with open(out_path, newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    csv_load = [round(float(r["Facility_Load_kW"]))    for r in rows]
+    csv_pv   = [round(float(r["PV_Norm_Factor"]), 2)   for r in rows]
+    js_load  = [int(f"{v:.0f}")   for v in load_kw]
+    js_pv    = [float(f"{v:.2f}") for v in pv_norm]
+    assert len(rows) == 24, f"expected 24 hourly rows, found {len(rows)}"
+    assert csv_load == js_load, "BASE_LOAD_KW does not match the CSV"
+    assert csv_pv   == js_pv,   "RIYADH_PV_NORM does not match the CSV"
+    print("Dashboard array check : BASE_LOAD_KW and RIYADH_PV_NORM match the CSV exactly (24/24 hours)")
 
     print("\n--- JS arrays for the dashboard (paste-ready) ---")
     print("const BASE_LOAD_KW = [" + ", ".join(f"{v:.0f}" for v in load_kw) + "];")

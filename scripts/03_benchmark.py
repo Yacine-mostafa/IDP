@@ -107,7 +107,7 @@ def main():
     print("                %s" % ("IDENTICAL across all trials - deterministic"
                                   if len(bills) == 1 and len(peaks) == 1
                                   else "WARNING: results vary between trials"))
-    print("\nWritten -> %s" % out)
+    print("\nWritten -> %s" % os.path.relpath(out, ROOT))
     print("\nQuote for the report:  %.1f +/- %.1f ms  (n=%d, min %.1f, max %.1f)"
           % (mean, sd, TRIALS, lo, hi))
 
