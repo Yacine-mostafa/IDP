@@ -1,0 +1,1714 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digital Twin Smart Microgrid EMS — Riyadh Industrial Case Study (Team 17)</title>
+
+  <!-- Google Fonts: Inter & JetBrains Mono for technical metrics -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            navy: {
+              950: '#070b14',
+              900: '#0b1120',
+              800: '#111827',
+              700: '#1e293b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Chart.js via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <style>
+    /* Custom scrollbar and refined range slider styling for executive dark UI */
+    body {
+      background-color: #070b14;
+      color: #e2e8f0;
+      font-family: 'Inter', sans-serif;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #1e293b;
+      height: 6px;
+      border-radius: 999px;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #06b6d4;
+      border: 2px solid #0f172a;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(6, 182, 212, 0.5);
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    .glass-card {
+      background: linear-gradient(145deg, rgba(30, 41, 59, 0.82), rgba(15, 23, 42, 0.92));
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.65);
+    }
+
+    .tab-btn-active {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.18), rgba(16, 185, 129, 0.12));
+      border-color: rgba(6, 182, 212, 0.55);
+      color: #22d3ee;
+    }
+
+    /* Pulse indicator for Live Digital Twin status */
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.9; }
+      70% { transform: scale(1.6); opacity: 0; }
+      100% { transform: scale(1.6); opacity: 0; }
+    }
+    .live-dot::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      background: #10b981;
+      animation: pulse-ring 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen flex flex-col antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <!-- Toast Notification Container (Replaces alert()) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-navy-950/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Brand & Project Title -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500/20 to-emerald-500/20 border border-cyan-500/40 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6 text-cyan-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">
+                Digital Twin Smart Microgrid EMS
+              </h1>
+              <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                <span class="relative w-2 h-2 rounded-full bg-emerald-400 live-dot"></span>
+                Riyadh Case Study
+              </span>
+            </div>
+            <p class="text-xs text-slate-400">
+              Team 17 · Software-Only Decision Support System (EE / SE Interdisciplinary Design Project)
+            </p>
+          </div>
+        </div>
+
+        <!-- 3-Tab Navigation Bar -->
+        <nav class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1 lg:pb-0" aria-label="Primary Tabs">
+          <button onclick="switchTab('tab-dashboard')" id="btn-tab-dashboard"
+            class="tab-btn tab-btn-active whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-slate-700/70 transition-all cursor-pointer flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
+            <span>1. Live Digital Twin EMS</span>
+          </button>
+
+          <button onclick="switchTab('tab-feasibility')" id="btn-tab-feasibility"
+            class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white hover:bg-slate-800/70 border border-slate-800 transition-all cursor-pointer flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>2. Feasibility &amp; Requirements</span>
+          </button>
+
+          <button onclick="switchTab('tab-matrix')" id="btn-tab-matrix"
+            class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white hover:bg-slate-800/70 border border-slate-800 transition-all cursor-pointer flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+            </svg>
+            <span>3. Decision Matrix &amp; Architecture</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: LIVE DIGITAL TWIN & AI EMS DASHBOARD                         -->
+    <!-- =================================================================== -->
+    <section id="tab-dashboard" class="space-y-6">
+
+      <!-- Control Panel Card -->
+      <div class="glass-card rounded-2xl p-5">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-5 pb-4 border-b border-slate-800">
+          <div>
+            <h2 class="text-sm font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+              </svg>
+              Microgrid Digital Twin Control Parameters
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">
+              Adjust DER capacities, SEC utility tariff, or EMS strategy — all physics &amp; AI advisory metrics update instantaneously.
+            </p>
+          </div>
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <button id="btn-run-ai" onclick="triggerAIAnalysis()"
+              class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg shadow-cyan-500/20 transition-all active:scale-95 cursor-pointer flex items-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              Run AI Analysis
+            </button>
+            <button onclick="exportCSV()"
+              class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold text-xs sm:text-sm transition-all cursor-pointer flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              Export 24h CSV
+            </button>
+          </div>
+        </div>
+
+        <!-- Selectors & Sliders Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+          <!-- Strategy Selector -->
+          <div class="lg:col-span-1">
+            <label for="select-strategy" class="block text-xs font-semibold text-slate-300 mb-1.5">EMS Control Strategy</label>
+            <select id="select-strategy" onchange="updateSimulation()"
+              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-cyan-500">
+              <option value="ai" selected>Concept 1: AI Digital Twin DSS</option>
+              <option value="rule">Concept 2: Rule-Based (12–17h)</option>
+              <option value="baseline">Baseline: Utility Grid Only</option>
+            </select>
+          </div>
+
+          <!-- SEC Tariff Selector -->
+          <div class="lg:col-span-1">
+            <label for="select-tariff" class="block text-xs font-semibold text-slate-300 mb-1.5">SEC Tariff Structure</label>
+            <select id="select-tariff" onchange="updateSimulation()"
+              class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-cyan-500">
+              <option value="industrial" selected>Industrial (0.23 SAR/kWh + fixed)</option>
+              <option value="commercial">Commercial (0.25 / 0.35 monthly tiers)</option>
+            </select>
+          </div>
+
+          <!-- Solar PV Capacity Slider -->
+          <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-3">
+            <div class="flex justify-between items-center mb-2">
+              <label for="slider-pv" class="text-xs font-semibold text-emerald-400">Solar PV Capacity</label>
+              <span id="val-pv" class="font-mono text-xs font-bold text-white bg-emerald-500/15 px-2 py-0.5 rounded-md border border-emerald-500/30">150 kW</span>
+            </div>
+            <input id="slider-pv" type="range" min="50" max="300" step="10" value="150" oninput="updateSimulation()" class="w-full" />
+            <div class="flex justify-between text-[10px] text-slate-500 font-mono mt-1">
+              <span>50 kW</span><span>175 kW</span><span>300 kW</span>
+            </div>
+          </div>
+
+          <!-- Battery Capacity Slider -->
+          <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-3">
+            <div class="flex justify-between items-center mb-2">
+              <label for="slider-batt" class="text-xs font-semibold text-amber-400">Battery Storage</label>
+              <span id="val-batt" class="font-mono text-xs font-bold text-white bg-amber-500/15 px-2 py-0.5 rounded-md border border-amber-500/30">400 kWh</span>
+            </div>
+            <input id="slider-batt" type="range" min="100" max="800" step="50" value="500" oninput="updateSimulation()" class="w-full" />
+            <div class="flex justify-between text-[10px] text-slate-500 font-mono mt-1">
+              <span>100 kWh</span><span>450 kWh</span><span>800 kWh</span>
+            </div>
+          </div>
+
+          <!-- Initial SOC Slider -->
+          <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-3">
+            <div class="flex justify-between items-center mb-2">
+              <label for="slider-soc" class="text-xs font-semibold text-cyan-400">Initial Battery SOC</label>
+              <span id="val-soc" class="font-mono text-xs font-bold text-white bg-cyan-500/15 px-2 py-0.5 rounded-md border border-cyan-500/30">50%</span>
+            </div>
+            <input id="slider-soc" type="range" min="20" max="100" step="5" value="50" oninput="updateSimulation()" class="w-full" />
+            <div class="flex justify-between text-[10px] text-slate-500 font-mono mt-1">
+              <span>20%</span><span>60%</span><span>100%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5 Success Criteria KPI Verification Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <!-- KPI 1: Peak Shaving -->
+        <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wide">Peak Shaving</span>
+            <span id="badge-peak" class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase">PASS</span>
+          </div>
+          <div class="my-2.5">
+            <div id="kpi-peak" class="text-2xl font-extrabold font-mono text-white">0.0%</div>
+            <div id="kpi-peak-sub" class="text-[11px] text-slate-400 mt-0.5">Peak: 0 kW vs 0 kW base</div>
+          </div>
+          <div class="text-[11px] text-slate-500 border-t border-slate-800 pt-2 flex justify-between">
+            <span>Target:</span>
+            <span class="font-mono text-emerald-400 font-semibold">&ge; 5.0%</span>
+          </div>
+        </div>
+
+        <!-- KPI 2: Financial Savings -->
+        <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wide">Financial Savings</span>
+            <span id="badge-savings" class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase">PASS</span>
+          </div>
+          <div class="my-2.5">
+            <div id="kpi-savings" class="text-2xl font-extrabold font-mono text-emerald-400">0.0%</div>
+            <div id="kpi-savings-sub" class="text-[11px] text-slate-400 mt-0.5">0 SAR / day saved</div>
+          </div>
+          <div class="text-[11px] text-slate-500 border-t border-slate-800 pt-2 flex justify-between">
+            <span>Target:</span>
+            <span class="font-mono text-emerald-400 font-semibold">&ge; 5.0%</span>
+          </div>
+        </div>
+
+        <!-- KPI 3: Voltage Stability -->
+        <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wide">Voltage Stability</span>
+            <span id="badge-voltage" class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase">PASS</span>
+          </div>
+          <div class="my-2.5">
+            <div id="kpi-voltage" class="text-2xl font-extrabold font-mono text-cyan-400">&plusmn;0.0%</div>
+            <div id="kpi-voltage-sub" class="text-[11px] text-slate-400 mt-0.5">Range: 0.95 – 1.02 p.u.</div>
+          </div>
+          <div class="text-[11px] text-slate-500 border-t border-slate-800 pt-2 flex justify-between">
+            <span>Target:</span>
+            <span class="font-mono text-cyan-400 font-semibold">Within &plusmn;20%</span>
+          </div>
+        </div>
+
+        <!-- KPI 4: Battery Safety Floor -->
+        <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wide">Battery Safety Floor</span>
+            <span id="badge-soc" class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase">PASS</span>
+          </div>
+          <div class="my-2.5">
+            <div id="kpi-soc" class="text-2xl font-extrabold font-mono text-amber-400">5.0%</div>
+            <div id="kpi-soc-sub" class="text-[11px] text-slate-400 mt-0.5">Min SOC reached (24h)</div>
+          </div>
+          <div class="text-[11px] text-slate-500 border-t border-slate-800 pt-2 flex justify-between">
+            <span>Target:</span>
+            <span class="font-mono text-amber-400 font-semibold">Strictly &ge; 5.0%</span>
+          </div>
+        </div>
+
+        <!-- KPI 5: AI Analysis Speed -->
+        <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wide">AI Analysis Speed</span>
+            <span id="badge-speed" class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase">PASS</span>
+          </div>
+          <div class="my-2.5">
+            <div id="kpi-speed" class="text-2xl font-extrabold font-mono text-white">0.0 ms</div>
+            <div id="kpi-speed-sub" class="text-[11px] text-slate-400 mt-0.5">Real-time advisory latency</div>
+          </div>
+          <div class="text-[11px] text-slate-500 border-t border-slate-800 pt-2 flex justify-between">
+            <span>Target:</span>
+            <span class="font-mono text-cyan-400 font-semibold">&lt; 10,000 ms</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Charts + AI Advisory Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- Left/Main 2 Columns: Charts -->
+        <div class="lg:col-span-2 space-y-6">
+          <!-- Chart A: 24-Hour Power Flow -->
+          <div class="glass-card rounded-2xl p-5">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+              <div>
+                <h3 class="text-sm font-bold text-white">Chart A — 24-Hour Microgrid Power Flow (kW)</h3>
+                <p class="text-xs text-slate-400">Energy Balance: Load(t) = Solar PV(t) + Grid Import(t) + Battery Net Discharge(t)</p>
+              </div>
+              <span id="chart-a-bill" class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-emerald-400">
+                Daily Bill: 0 SAR
+              </span>
+            </div>
+            <div class="relative h-72 sm:h-80 w-full">
+              <canvas id="chartPowerFlow"></canvas>
+            </div>
+          </div>
+
+          <!-- Charts B & C side-by-side -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Chart B: Battery SOC -->
+            <div class="glass-card rounded-2xl p-5">
+              <div class="mb-3">
+                <h3 class="text-sm font-bold text-white">Chart B — Battery State of Charge (%)</h3>
+                <p class="text-xs text-slate-400">Hard Safety Lock enforced at 5% SOC floor</p>
+              </div>
+              <div class="relative h-56 w-full">
+                <canvas id="chartSOC"></canvas>
+              </div>
+            </div>
+
+            <!-- Chart C: Bus Voltage Stability -->
+            <div class="glass-card rounded-2xl p-5">
+              <div class="mb-3">
+                <h3 class="text-sm font-bold text-white">Chart C — Simulated Bus Voltage (p.u.)</h3>
+                <p class="text-xs text-slate-400">Safe Operational Band: 0.80 – 1.20 p.u. (&plusmn;20%)</p>
+              </div>
+              <div class="relative h-56 w-full">
+                <canvas id="chartVoltage"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: AI Decision Support Advisory Panel -->
+        <div class="glass-card rounded-2xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-800">
+              <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-lg bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center">
+                  <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                  </svg>
+                </div>
+                <div>
+                  <h3 class="text-sm font-bold text-white">AI Advisory Panel</h3>
+                  <p class="text-[11px] text-slate-400">Decision Support (Human-in-the-Loop)</p>
+                </div>
+              </div>
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/30">ADVISORY</span>
+            </div>
+
+            <!-- Dynamic Advisory Cards -->
+            <div id="advisory-list" class="space-y-3">
+              <!-- Populated dynamically by JavaScript -->
+            </div>
+          </div>
+
+          <!-- Daily Financial & Operational Summary Box -->
+          <div class="mt-6 pt-4 border-t border-slate-800 space-y-2.5">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">24-Hour Operational Telemetry</h4>
+            <div class="grid grid-cols-2 gap-2.5 text-xs">
+              <div class="bg-slate-900/70 rounded-xl p-2.5 border border-slate-800">
+                <div class="text-slate-400 text-[11px]">Total Factory Load</div>
+                <div id="stat-load" class="font-mono font-bold text-white mt-0.5">0 kWh</div>
+              </div>
+              <div class="bg-slate-900/70 rounded-xl p-2.5 border border-slate-800">
+                <div class="text-slate-400 text-[11px]">Solar PV Harvest</div>
+                <div id="stat-solar" class="font-mono font-bold text-emerald-400 mt-0.5">0 kWh</div>
+              </div>
+              <div class="bg-slate-900/70 rounded-xl p-2.5 border border-slate-800">
+                <div class="text-slate-400 text-[11px]">Grid Energy Import</div>
+                <div id="stat-grid" class="font-mono font-bold text-rose-400 mt-0.5">0 kWh</div>
+              </div>
+              <div class="bg-slate-900/70 rounded-xl p-2.5 border border-slate-800">
+                <div class="text-slate-400 text-[11px]">Est. Annual Savings</div>
+                <div id="stat-annual" class="font-mono font-bold text-cyan-400 mt-0.5">0 SAR</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: TECHNICAL FEASIBILITY & CONCEPT COMPARISON (ASSIGNMENT 2)    -->
+    <!-- =================================================================== -->
+    <section id="tab-feasibility" class="hidden space-y-6">
+
+      <!-- Header Banner -->
+      <div class="glass-card rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-white">Technical Feasibility &amp; 3-Scenario Benchmark Engine</h2>
+          <p class="text-xs text-slate-400 mt-0.5">
+            Automatically executes Baseline, Concept 2 (Rule-Based), and Concept 1 (AI Digital Twin DSS) on the active Riyadh parameters to verify critical functions.
+          </p>
+        </div>
+        <div id="feasibility-tariff-badge" class="font-mono text-xs font-semibold px-3 py-1.5 rounded-xl bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 self-start sm:self-center">
+          Active Tariff: Industrial Flat + Peak Demand
+        </div>
+      </div>
+
+      <!-- Side-by-Side Comparison Table -->
+      <div class="glass-card rounded-2xl p-5 overflow-hidden">
+        <h3 class="text-sm font-bold text-white mb-4">Quantitative 24-Hour Simulation Comparison</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-slate-700/80 text-slate-400 text-[11px] uppercase tracking-wider">
+                <th class="py-3 px-3">Scenario / Concept</th>
+                <th class="py-3 px-3 text-right">Grid Energy (kWh)</th>
+                <th class="py-3 px-3 text-right">Peak Demand (kW)</th>
+                <th class="py-3 px-3 text-right">Peak Shaving</th>
+                <th class="py-3 px-3 text-right">Daily Bill (SAR)</th>
+                <th class="py-3 px-3 text-right">Cost Savings</th>
+                <th class="py-3 px-3 text-right">Min SOC</th>
+                <th class="py-3 px-3 text-right">Max &Delta;V</th>
+                <th class="py-3 px-3 text-right">Latency</th>
+              </tr>
+            </thead>
+            <tbody id="comparison-tbody" class="divide-y divide-slate-800/80 font-mono">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Comparison Bar Chart -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="glass-card rounded-2xl p-5">
+          <h3 class="text-sm font-bold text-white mb-1">Daily Electricity Bill Comparison (SAR/day)</h3>
+          <p class="text-xs text-slate-400 mb-4">Lower is better — energy charge plus the SEC fixed charge set by breaker band</p>
+          <div class="relative h-64 w-full">
+            <canvas id="chartCompCost"></canvas>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5">
+          <h3 class="text-sm font-bold text-white mb-1">Peak Utility Grid Demand Comparison (kW)</h3>
+          <p class="text-xs text-slate-400 mb-4">Lower is better — demonstrates peak shaving capability without production cuts</p>
+          <div class="relative h-64 w-full">
+            <canvas id="chartCompPeak"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6 Formal Requirements Verification Table (Assignment 2 Section 1) -->
+      <div class="glass-card rounded-2xl p-5 overflow-hidden">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-sm font-bold text-white">Formal Requirement Specification &amp; Live Verification (R1–R6)</h3>
+            <p class="text-xs text-slate-400">Traceable to Assignment 1 Success Criteria — evaluated live against Concept 1 (AI Digital Twin DSS)</p>
+          </div>
+          <span class="text-xs font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-1 rounded-lg">
+            Assignment 2 · Section 1
+          </span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-slate-700/80 text-slate-400 text-[11px] uppercase tracking-wider">
+                <th class="py-3 px-3">ID</th>
+                <th class="py-3 px-3">Requirement Description</th>
+                <th class="py-3 px-3">Metric</th>
+                <th class="py-3 px-3">Target</th>
+                <th class="py-3 px-3">Priority</th>
+                <th class="py-3 px-3">Verification Method</th>
+                <th class="py-3 px-3 text-center">Live Status</th>
+              </tr>
+            </thead>
+            <tbody id="requirements-tbody" class="divide-y divide-slate-800/80">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: WEIGHTED DECISION MATRIX & SYSTEM ARCHITECTURE               -->
+    <!-- =================================================================== -->
+    <section id="tab-matrix" class="hidden space-y-6">
+
+      <!-- Interactive Weighted Decision Matrix -->
+      <div class="glass-card rounded-2xl p-5 overflow-hidden">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-white">Interactive Weighted Decision Matrix (Assignment 2 · Section 7)</h2>
+            <p class="text-xs text-slate-400 mt-0.5">
+              Edit scores (1–10) to test sensitivity. Weights sum strictly to 100% and automatically highlight the winning concept.
+            </p>
+          </div>
+          <button onclick="resetMatrix()"
+            class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold border border-slate-700 cursor-pointer self-start sm:self-center">
+            Reset Default Scores
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-slate-700 text-slate-400 text-[11px] uppercase tracking-wider">
+                <th class="py-3 px-3">Selection Criterion</th>
+                <th class="py-3 px-3 text-center">Weight (%)</th>
+                <th class="py-3 px-3 text-center text-cyan-400">Concept 1: AI Digital Twin (1–10)</th>
+                <th class="py-3 px-3 text-right text-cyan-400">C1 Weighted</th>
+                <th class="py-3 px-3 text-center text-amber-400">Concept 2: Rule-Based (1–10)</th>
+                <th class="py-3 px-3 text-right text-amber-400">C2 Weighted</th>
+              </tr>
+            </thead>
+            <tbody id="matrix-tbody" class="divide-y divide-slate-800">
+              <!-- Populated by JS -->
+            </tbody>
+            <tfoot>
+              <tr class="border-t-2 border-slate-700 bg-slate-900/80 font-bold">
+                <td class="py-3.5 px-3 text-white">TOTAL WEIGHTED SCORE</td>
+                <td class="py-3.5 px-3 text-center font-mono text-emerald-400">100%</td>
+                <td class="py-3.5 px-3 text-center text-slate-500">—</td>
+                <td id="matrix-total-c1" class="py-3.5 px-3 text-right font-mono text-base text-cyan-400">0.00</td>
+                <td class="py-3.5 px-3 text-center text-slate-500">—</td>
+                <td id="matrix-total-c2" class="py-3.5 px-3 text-right font-mono text-base text-amber-400">0.00</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <!-- Winner Banner -->
+        <div id="matrix-winner-banner" class="mt-4 p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Software-Only Product Architecture Diagram -->
+      <div class="glass-card rounded-2xl p-5 space-y-5">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-white">Software-Only Product Architecture (Assignment 2 · Sections 2 &amp; 7.1)</h2>
+          <p class="text-xs text-slate-400 mt-0.5">
+            Explicit layer declaration addressing hardware, embedded firmware, and user-facing software boundaries.
+          </p>
+        </div>
+
+        <!-- Hardware / Firmware Explicit Absence Declaration -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="rounded-xl p-4 bg-slate-900/70 border border-dashed border-slate-700">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Layer A: Custom Physical Hardware</span>
+              <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-800 text-slate-400 border border-slate-700">NOT REQUIRED</span>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Declared <strong class="text-white">Software-Only</strong>. Installing physical microgrid controllers or power meters in an active factory is costly, hazardous, and outside a single-semester scope. The Digital Twin eliminates physical lab electrical hazards.
+            </p>
+          </div>
+
+          <div class="rounded-xl p-4 bg-slate-900/70 border border-dashed border-slate-700">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Layer B: Embedded Firmware</span>
+              <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-800 text-slate-400 border border-slate-700">NOT REQUIRED</span>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              No microcontroller or embedded firmware layer is needed because the system operates as an <strong class="text-white">Advisory Decision Support System (Open-Loop)</strong>, avoiding risky real-time PLC/SCADA write-API dependencies.
+            </p>
+          </div>
+        </div>
+
+        <!-- 3 Active Software Layers Flow -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-stretch pt-2">
+          <!-- Layer 1 -->
+          <div class="rounded-2xl p-4 bg-gradient-to-b from-emerald-500/10 to-slate-900/90 border border-emerald-500/35 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-mono font-bold text-emerald-400">SOFTWARE LAYER 1</span>
+                <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-semibold">Owner: EE</span>
+              </div>
+              <h3 class="text-sm font-bold text-white mb-2">Data &amp; Digital Twin Simulation Layer</h3>
+              <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside">
+                <li>Riyadh hourly PV irradiance (PVGIS)</li>
+                <li>24h industrial factory load profile (UCI)</li>
+                <li>SEC Flat &amp; Tiered Tariff tables</li>
+                <li>Power-flow &amp; bus voltage model (MATLAB/Simulink or Pandapower)</li>
+              </ul>
+            </div>
+            <div class="mt-4 pt-2.5 border-t border-emerald-500/20 text-[11px] font-mono text-emerald-300">
+              Output &rarr; Structured 24h Telemetry JSON/CSV
+            </div>
+          </div>
+
+          <!-- Layer 2 -->
+          <div class="rounded-2xl p-4 bg-gradient-to-b from-cyan-500/10 to-slate-900/90 border border-cyan-500/35 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-mono font-bold text-cyan-400">SOFTWARE LAYER 2</span>
+                <span class="text-[10px] px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 font-semibold">Owner: SE (AI)</span>
+              </div>
+              <h3 class="text-sm font-bold text-white mb-2">AI Optimization &amp; Analysis Engine</h3>
+              <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside">
+                <li>Dynamic Peak-Shaving cap solver</li>
+                <li>Tariff-arbitrage battery dispatch</li>
+                <li>Hard constraint enforcement (SOC &ge; 5%)</li>
+                <li>Sub-10-second execution pipeline (Python / JS engine)</li>
+              </ul>
+            </div>
+            <div class="mt-4 pt-2.5 border-t border-cyan-500/20 text-[11px] font-mono text-cyan-300">
+              Output &rarr; Optimal Dispatch &amp; Advisory Actions
+            </div>
+          </div>
+
+          <!-- Layer 3 -->
+          <div class="rounded-2xl p-4 bg-gradient-to-b from-amber-500/10 to-slate-900/90 border border-amber-500/35 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-mono font-bold text-amber-400">SOFTWARE LAYER 3</span>
+                <span class="text-[10px] px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 font-semibold">Owner: SE (UI)</span>
+              </div>
+              <h3 class="text-sm font-bold text-white mb-2">User-Facing Web Dashboard (Advisory UI)</h3>
+              <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside">
+                <li>Ergonomic executive dark-mode KPIs</li>
+                <li>Interactive 24h Power, SOC &amp; Voltage charts</li>
+                <li>Color-coded plain-English operator actions</li>
+                <li>One-click CSV reporting for management</li>
+              </ul>
+            </div>
+            <div class="mt-4 pt-2.5 border-t border-amber-500/20 text-[11px] font-mono text-amber-300">
+              Interface &rarr; Browser Web App (Zero Install)
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Team Contribution & Academic Integrity Footer -->
+  <footer class="border-t border-slate-800/80 bg-navy-950/90 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
+        <!-- Team 17 Contributions -->
+        <div>
+          <h4 class="font-bold text-white uppercase tracking-wider mb-2">Team 17 — Interdisciplinary Ownership</h4>
+          <ul class="space-y-1 text-slate-400">
+            <li><strong class="text-emerald-400">Mohanad Abdelrahman (EE):</strong> Systems Lead — Microgrid Architecture, Riyadh PVGIS/UCI Modeling &amp; Voltage/Power-Flow Simulation.</li>
+            <li><strong class="text-cyan-400">Yacine Elkekli (SE):</strong> Software &amp; Data Lead — AI Peak-Shaving &amp; Tariff Optimization Algorithm.</li>
+            <li><strong class="text-amber-400">Ridha Alfallani (SE):</strong> Software &amp; Data Lead — Ergonomic Web Dashboard UI &amp; Advisory Telemetry.</li>
+          </ul>
+        </div>
+
+        <!-- Credible Sources & Academic Integrity -->
+        <div>
+          <h4 class="font-bold text-white uppercase tracking-wider mb-2">Credible Sources &amp; Academic Integrity</h4>
+          <p class="text-slate-400 leading-relaxed">
+            <strong>Sources:</strong> [S1] European Commission PVGIS (Riyadh Solar Profile); [S2] UCI Machine Learning Repository (24h Industrial Load); [S3] Saudi Electricity Company (SEC) published tariff: Industrial 0.23 SAR/kWh flat, Commercial 0.25/0.35 SAR/kWh monthly consumption tiers (above/below 6,000 kWh per month), plus the fixed charge billed on breaker capacity in amperes (350/500/700/900 SAR per month); [S4] Bazmohammadi et al., <em>"Microgrid Digital Twins: Concepts, Applications, and Future Trends,"</em> IEEE Access, Vol. 10, 2022.
+          </p>
+        </div>
+      </div>
+      <div class="pt-3 border-t border-slate-800/60 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-[11px] text-slate-500">
+        <span>Interdisciplinary Design Project · Software-Only Digital Twin Prototype</span>
+        <span>Note: All energy balance equations, SOC safety floors (&ge;5%), and SEC tariff calculations run live in-browser.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =================================================================== -->
+  <!-- JAVASCRIPT SIMULATION ENGINE, CHARTS & INTERACTIVE LOGIC            -->
+  <!-- =================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. REALISTIC 24-HOUR DATASETS (RIYADH PVGIS + UCI INDUSTRIAL FACTORY)
+    // =========================================================================
+    const HOURS = Array.from({ length: 24 }, (_, i) => `${String(i).padStart(2, '0')}:00`);
+
+    // MEASURED 24-hour industrial load profile (kW) - weekday hourly mean derived from the
+    // UCI Steel Industry Energy Consumption dataset (35,040 records at 15-min resolution).
+    // Produced by scripts/01_build_dataset.py; see data/microgrid_24h_dataset.csv.
+    // Note the real 12:00 lunch shutdown (32 kW) and the true peak at 09:00 (282 kW).
+    const BASE_LOAD_KW = [
+       32,  21,  18,  17,  17,  17, // 00:00 - 05:00 Night baseline (plant idle)
+       17,  21, 248, 282, 271, 274, // 06:00 - 11:00 Shift start, peak at 09:00
+       32, 251, 272, 268, 272, 199, // 12:00 - 17:00 Lunch shutdown at 12:00, then afternoon shift
+      193, 204, 179,  50,  39,  38  // 18:00 - 23:00 Evening shift, 19:00 secondary peak
+    ];
+
+    // MEASURED normalised Riyadh PV profile, from PVGIS-SARAH3 satellite irradiance
+    // (24.550 N / 46.900 E, 2022-2023, 17,520 hourly records), converted to AC output with
+    // an NOCT cell-temperature model (gamma = -0.38 %/C, 14 % system losses).
+    // Peak cell temperature reaches 72.1 C at midday => 17.9 % derating already applied.
+    const RIYADH_PV_NORM = [
+      0.00, 0.00, 0.00, 0.00, 0.00, 0.00, // 00:00 - 05:00
+      0.04, 0.25, 0.51, 0.72, 0.87, 0.98, // 06:00 - 11:00
+      1.00, 0.94, 0.83, 0.65, 0.44, 0.21, // 12:00 - 17:00
+      0.03, 0.00, 0.00, 0.00, 0.00, 0.00  // 18:00 - 23:00
+    ];
+
+    // Battery physical parameters
+    const SOC_MIN = 5.0;       // Strict 5% safety floor (Success Criterion #5)
+    const SOC_MAX = 95.0;      // Upper cell protection ceiling
+    const ETA_CH = 0.96;       // Charging efficiency (round-trip ~92.16%)
+    const ETA_DIS = 0.96;      // Discharging efficiency
+
+    // Chart instances
+    let chartPowerFlow = null;
+    let chartSOC = null;
+    let chartVoltage = null;
+    let chartCompCost = null;
+    let chartCompPeak = null;
+
+    // Latest simulation results cached for CSV export & tab sync
+    let lastActiveResult = null;
+    let lastAllResults = null;
+
+    // =========================================================================
+    // 2. SEC TARIFF CALCULATOR
+    // =========================================================================
+    // Energy rates, per the official SEC published tariff.
+    // IMPORTANT: the SEC schedule has NO time-of-use component. The commercial 0.25 / 0.35
+    // rates are MONTHLY CONSUMPTION TIERS (below / above 6,000 kWh per month), not peak hours.
+    // There is therefore no hourly price arbitrage available on either tariff.
+    const SEC_INDUSTRIAL_SAR_KWH        = 0.23;   // flat, all hours
+    const SEC_COMMERCIAL_TIER1_SAR_KWH  = 0.25;   // first 6,000 kWh/month
+    const SEC_COMMERCIAL_TIER2_SAR_KWH  = 0.35;   // above 6,000 kWh/month (our marginal rate)
+    const SEC_COMMERCIAL_TIER_LIMIT_KWH = 6000.0;
+
+    // The SEC fixed tariff (al-ta'rifa al-thabita) is billed on BREAKER CAPACITY IN AMPERES
+    // as a four-band step function - NOT as a per-kW demand charge. Peak reduction therefore
+    // only saves money when it crosses a band boundary.
+    const BREAKER_BANDS = [
+      { maxAmps:   99, sarMonth: 350 },   //  20 -  99 A
+      { maxAmps:  199, sarMonth: 500 },   // 100 - 199 A
+      { maxAmps:  299, sarMonth: 700 },   // 200 - 299 A
+      { maxAmps: Infinity, sarMonth: 900 }// 300 A and above
+    ];
+    const SUPPLY_VOLTAGE_V = 400.0;   // LV three-phase industrial service
+    const POWER_FACTOR     = 0.893;   // measured mean lagging PF at peak production hours (UCI data)
+    const DAYS_PER_MONTH   = 30.0;
+
+    // Marginal energy rate in SAR/kWh. Constant across the day on both tariffs.
+    function getHourlyTariff(hour, tariffType) {
+      return tariffType === 'industrial'
+        ? SEC_INDUSTRIAL_SAR_KWH
+        : SEC_COMMERCIAL_TIER2_SAR_KWH;
+    }
+
+    // Peak kW -> required service breaker current (three-phase).
+    function requiredBreakerAmps(peakKw) {
+      return (peakKw * 1000) / (Math.sqrt(3) * SUPPLY_VOLTAGE_V * POWER_FACTOR);
+    }
+
+    function fixedChargeSarMonth(peakKw) {
+      const amps = requiredBreakerAmps(peakKw);
+      for (const b of BREAKER_BANDS) {
+        if (amps <= b.maxAmps) return { sarMonth: b.sarMonth, amps, band: b.maxAmps };
+      }
+      const last = BREAKER_BANDS[BREAKER_BANDS.length - 1];
+      return { sarMonth: last.sarMonth, amps, band: last.maxAmps };
+    }
+
+    function calculateDailyBill(gridArray, tariffType) {
+      let dailyKwh = 0;
+      let peakGrid = 0;
+      for (let t = 0; t < 24; t++) {
+        dailyKwh += gridArray[t];
+        if (gridArray[t] > peakGrid) peakGrid = gridArray[t];
+      }
+
+      // Energy charge
+      let energyCost;
+      if (tariffType === 'industrial') {
+        energyCost = dailyKwh * SEC_INDUSTRIAL_SAR_KWH;
+      } else {
+        // commercial tiers are assessed monthly, so scale up, apply, scale back down
+        const monthlyKwh = dailyKwh * DAYS_PER_MONTH;
+        const tier1 = Math.min(monthlyKwh, SEC_COMMERCIAL_TIER_LIMIT_KWH);
+        const tier2 = Math.max(0, monthlyKwh - SEC_COMMERCIAL_TIER_LIMIT_KWH);
+        energyCost = (tier1 * SEC_COMMERCIAL_TIER1_SAR_KWH
+                    + tier2 * SEC_COMMERCIAL_TIER2_SAR_KWH) / DAYS_PER_MONTH;
+      }
+
+      // Fixed charge (breaker band), shown as the daily share
+      const fx = fixedChargeSarMonth(peakGrid);
+      const fixedCharge = fx.sarMonth / DAYS_PER_MONTH;
+
+      return {
+        energyCost,
+        demandCharge: fixedCharge,   // key kept for compatibility; this is the SEC FIXED charge
+        totalBill: energyCost + fixedCharge,
+        peakGrid,
+        breakerAmps: fx.amps,
+        breakerBand: fx.band,
+        fixedSarMonth: fx.sarMonth,
+        gridImportKwh: dailyKwh
+      };
+    }
+
+    // =========================================================================
+    // 3. PHYSICS-BASED MICROGRID SIMULATION ENGINE
+    // =========================================================================
+    function simulateScenario(strategy, params) {
+      const t0 = performance.now();
+      const { pvCap, battCap, initSoc, tariffType } = params;
+
+      const maxPower = battCap * 0.5; // 0.5C charge/discharge power rating (kW)
+      const minEnergy = (SOC_MIN / 100) * battCap;
+      const maxEnergy = (SOC_MAX / 100) * battCap;
+
+      const load = [...BASE_LOAD_KW];
+      const solar = strategy === 'baseline'
+        ? new Array(24).fill(0)
+        : RIYADH_PV_NORM.map(f => +(f * pvCap).toFixed(2));
+
+      const grid = new Array(24).fill(0);
+      const battPower = new Array(24).fill(0); // +ve = Discharge, -ve = Charge
+      const soc = new Array(24).fill(initSoc);
+      const voltage = new Array(24).fill(1.0);
+
+      let energy = (initSoc / 100) * battCap;
+      // Clamp starting energy to safe operational bounds
+      energy = Math.max(minEnergy, Math.min(maxEnergy, energy));
+
+      if (strategy === 'baseline') {
+        // Utility Grid Only — No Solar PV, No Battery EMS
+        for (let t = 0; t < 24; t++) {
+          grid[t] = load[t];
+          battPower[t] = 0;
+          soc[t] = initSoc;
+        }
+      } else if (strategy === 'rule') {
+        // Concept 2: Traditional Rule-Based Controller
+        // Static rules: charge at fixed 18% C-rate from 01:00-04:00 + absorb excess solar;
+        // discharge strictly 12:00-17:00 at fixed 22% C-rate (unaware of dynamic peak cap or tariffs).
+        for (let t = 0; t < 24; t++) {
+          const netLoad = load[t] - solar[t];
+          let pDis = 0;
+          let pCh = 0;
+
+          if (netLoad < 0) {
+            // Absorb excess solar
+            const desiredCh = Math.min(-netLoad, maxPower);
+            const maxAllowCh = (maxEnergy - energy) / ETA_CH;
+            pCh = Math.max(0, Math.min(desiredCh, maxAllowCh));
+            energy += pCh * ETA_CH;
+          } else if (t >= 1 && t <= 4) {
+            // Fixed overnight charge rule
+            const desiredCh = Math.min(maxPower * 0.35, 35);
+            const maxAllowCh = (maxEnergy - energy) / ETA_CH;
+            pCh = Math.max(0, Math.min(desiredCh, maxAllowCh));
+            energy += pCh * ETA_CH;
+          } else if (t >= 12 && t <= 17) {
+            // Fixed afternoon discharge rule
+            const desiredDis = Math.min(netLoad, maxPower * 0.32);
+            const maxAllowDis = (energy - minEnergy) * ETA_DIS;
+            pDis = Math.max(0, Math.min(desiredDis, maxAllowDis));
+            energy -= pDis / ETA_DIS;
+          }
+
+          // Strict floor safety lock
+          if (energy < minEnergy) energy = minEnergy;
+          if (energy > maxEnergy) energy = maxEnergy;
+
+          battPower[t] = +(pDis - pCh).toFixed(2);
+          grid[t] = +Math.max(0, load[t] - solar[t] - pDis + pCh).toFixed(2);
+          soc[t] = +((energy / battCap) * 100).toFixed(2);
+        }
+      } else if (strategy === 'ai') {
+        // Concept 1: AI Digital Twin Decision Support System
+        // Uses binary search water-filling optimization to find the minimum achievable Grid Peak Cap
+        // while performing off-peak / excess-solar charging and tariff-aware peak discharge.
+        const netLoadArr = load.map((l, t) => l - solar[t]);
+        const maxNet = Math.max(...netLoadArr, 10);
+
+        // Helper to test if a candidate peak cap is feasible over 24h while keeping SOC >= 5%
+        function evaluateCap(cap, recordArrays = false) {
+          let e = Math.max(minEnergy, Math.min(maxEnergy, (initSoc / 100) * battCap));
+          let feasible = true;
+          const tmpGrid = new Array(24).fill(0);
+          const tmpBatt = new Array(24).fill(0);
+          const tmpSoc = new Array(24).fill(0);
+
+          for (let t = 0; t < 24; t++) {
+            const nl = netLoadArr[t];
+            let pDis = 0;
+            let pCh = 0;
+
+            if (nl < 0) {
+              // Capture all excess solar first
+              const desiredCh = Math.min(-nl, maxPower);
+              const maxAllowCh = (maxEnergy - e) / ETA_CH;
+              pCh = Math.max(0, Math.min(desiredCh, maxAllowCh));
+              e += pCh * ETA_CH;
+            } else if (nl > cap) {
+              // Peak shaving. There is no time-of-use arbitrage to exploit on the SEC
+              // schedule, so the only lever is holding grid import below the cap.
+              const neededDis = Math.max(0, nl - cap);
+              const maxAllowDis = (e - minEnergy) * ETA_DIS;
+              pDis = Math.max(0, Math.min(neededDis, maxPower, maxAllowDis));
+              e -= pDis / ETA_DIS;
+
+              // Check if we exceeded cap due to insufficient battery energy
+              if (nl - pDis > cap + 0.5) {
+                feasible = false;
+              }
+            } else if (t <= 6 || (t >= 7 && t <= 11 && nl < cap - 10)) {
+              // Smart pre-charging during off-peak / morning hours without exceeding cap
+              const headroom = Math.max(0, cap - nl);
+              const desiredCh = Math.min(headroom, maxPower * 0.75);
+              const maxAllowCh = (maxEnergy - e) / ETA_CH;
+              pCh = Math.max(0, Math.min(desiredCh, maxAllowCh));
+              e += pCh * ETA_CH;
+            }
+
+            if (e < minEnergy) e = minEnergy;
+            if (e > maxEnergy) e = maxEnergy;
+
+            if (recordArrays) {
+              tmpBatt[t] = +(pDis - pCh).toFixed(2);
+              tmpGrid[t] = +Math.max(0, load[t] - solar[t] - pDis + pCh).toFixed(2);
+              tmpSoc[t] = +((e / battCap) * 100).toFixed(2);
+            }
+          }
+          return { feasible, tmpGrid, tmpBatt, tmpSoc };
+        }
+
+        // Binary search for optimal grid cap (22 iterations -> high precision, < 1 ms)
+        let lo = 40;
+        let hi = maxNet;
+        for (let iter = 0; iter < 22; iter++) {
+          const mid = (lo + hi) / 2;
+          if (evaluateCap(mid, false).feasible) {
+            hi = mid;
+          } else {
+            lo = mid;
+          }
+        }
+        const optimalCap = hi;
+        const finalRun = evaluateCap(optimalCap, true);
+
+        for (let t = 0; t < 24; t++) {
+          grid[t] = finalRun.tmpGrid[t];
+          battPower[t] = finalRun.tmpBatt[t];
+          soc[t] = finalRun.tmpSoc[t];
+        }
+      }
+
+      // Calculate Realistic Bus Voltage Profile (p.u.) across 24 hours
+      let maxVoltDevPct = 0;
+      let minV = 2.0;
+      let maxV = 0.0;
+      for (let t = 0; t < 24; t++) {
+        // Feeder voltage drop proportional to grid import + voltage support from local Solar PV & Battery
+        const v = 1.0 - (0.00022 * grid[t]) + (0.00014 * solar[t]) + (0.00008 * battPower[t]);
+        const vClamped = +Math.max(0.82, Math.min(1.18, v)).toFixed(4);
+        voltage[t] = vClamped;
+        if (vClamped < minV) minV = vClamped;
+        if (vClamped > maxV) maxV = vClamped;
+        const devPct = Math.abs(vClamped - 1.0) * 100;
+        if (devPct > maxVoltDevPct) maxVoltDevPct = devPct;
+      }
+
+      const billInfo = calculateDailyBill(grid, tariffType);
+      const totalLoadKWh = load.reduce((a, b) => a + b, 0);
+      const totalSolarKWh = solar.reduce((a, b) => a + b, 0);
+      const totalGridKWh = grid.reduce((a, b) => a + b, 0);
+      const minSocReached = Math.min(...soc);
+      const execMs = Math.max(0.4, +(performance.now() - t0).toFixed(2));
+
+      return {
+        strategy,
+        load,
+        solar,
+        grid,
+        battPower,
+        soc,
+        voltage,
+        totalLoadKWh,
+        totalSolarKWh,
+        totalGridKWh,
+        peakGrid: billInfo.peakGrid,
+        dailyBill: billInfo.totalBill,
+        energyCost: billInfo.energyCost,
+        demandCharge: billInfo.demandCharge,
+        minSocReached,
+        maxVoltDevPct,
+        minV,
+        maxV,
+        execMs
+      };
+    }
+
+    // =========================================================================
+    // 4. UPDATE DASHBOARD, CHARTS & FEASIBILITY ENGINE
+    // =========================================================================
+    function getParams() {
+      return {
+        strategy: document.getElementById('select-strategy').value,
+        tariffType: document.getElementById('select-tariff').value,
+        pvCap: Number(document.getElementById('slider-pv').value),
+        battCap: Number(document.getElementById('slider-batt').value),
+        initSoc: Number(document.getElementById('slider-soc').value),
+      };
+    }
+
+    function setBadge(id, passed) {
+      const el = document.getElementById(id);
+      if (passed) {
+        el.textContent = 'PASS';
+        el.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-500/20 text-emerald-400 border border-emerald-500/40';
+      } else {
+        el.textContent = 'FAIL';
+        el.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-rose-500/20 text-rose-400 border border-rose-500/40';
+      }
+    }
+
+    function updateSimulation() {
+      const params = getParams();
+
+      // Update slider value labels
+      document.getElementById('val-pv').textContent = `${params.pvCap} kW`;
+      document.getElementById('val-batt').textContent = `${params.battCap} kWh`;
+      document.getElementById('val-soc').textContent = `${params.initSoc}%`;
+
+      // Run all 3 scenarios so KPIs and Tab 2 are always synchronized
+      const resBase = simulateScenario('baseline', params);
+      const resRule = simulateScenario('rule', params);
+      const resAI = simulateScenario('ai', params);
+
+      lastAllResults = { baseline: resBase, rule: resRule, ai: resAI };
+      const active = lastAllResults[params.strategy];
+      lastActiveResult = active;
+
+      // Compute relative savings vs Baseline
+      const peakShavingPct = ((resBase.peakGrid - active.peakGrid) / resBase.peakGrid) * 100;
+      const savingsPct = ((resBase.dailyBill - active.dailyBill) / resBase.dailyBill) * 100;
+      const dailySavedSAR = resBase.dailyBill - active.dailyBill;
+
+      // Update 5 KPI Cards
+      document.getElementById('kpi-peak').textContent = `${peakShavingPct.toFixed(1)}%`;
+      document.getElementById('kpi-peak-sub').textContent = `Peak: ${active.peakGrid.toFixed(1)} kW vs ${resBase.peakGrid.toFixed(0)} kW base`;
+      setBadge('badge-peak', peakShavingPct >= 5.0);
+
+      document.getElementById('kpi-savings').textContent = `${savingsPct.toFixed(1)}%`;
+      document.getElementById('kpi-savings-sub').textContent = `${dailySavedSAR.toFixed(1)} SAR/day saved (${active.dailyBill.toFixed(0)} SAR bill)`;
+      setBadge('badge-savings', savingsPct >= 5.0);
+
+      document.getElementById('kpi-voltage').textContent = `±${active.maxVoltDevPct.toFixed(1)}%`;
+      document.getElementById('kpi-voltage-sub').textContent = `Range: ${active.minV.toFixed(3)} – ${active.maxV.toFixed(3)} p.u.`;
+      setBadge('badge-voltage', active.maxVoltDevPct <= 20.0);
+
+      document.getElementById('kpi-soc').textContent = `${active.minSocReached.toFixed(1)}%`;
+      document.getElementById('kpi-soc-sub').textContent = active.minSocReached <= 5.5
+        ? '5% Safety Floor actively engaged'
+        : 'Comfortable reserve above 5% floor';
+      setBadge('badge-soc', active.minSocReached >= 5.0);
+
+      document.getElementById('kpi-speed').textContent = `${active.execMs.toFixed(2)} ms`;
+      setBadge('badge-speed', active.execMs < 10000);
+
+      // Update Operational Telemetry
+      document.getElementById('chart-a-bill').textContent = `Daily Bill: ${active.dailyBill.toFixed(1)} SAR`;
+      document.getElementById('stat-load').textContent = `${active.totalLoadKWh.toFixed(0)} kWh`;
+      document.getElementById('stat-solar').textContent = `${active.totalSolarKWh.toFixed(0)} kWh`;
+      document.getElementById('stat-grid').textContent = `${active.totalGridKWh.toFixed(0)} kWh`;
+      document.getElementById('stat-annual').textContent = `${(dailySavedSAR * 365).toLocaleString('en-US', { maximumFractionDigits: 0 })} SAR`;
+
+      // Render Advisory Panel, Charts & Tab 2 Tables
+      renderAdvisoryPanel(active, resBase, params, peakShavingPct, savingsPct);
+      renderDashboardCharts(active);
+      renderFeasibilityTab(resBase, resRule, resAI, params);
+    }
+
+    function triggerAIAnalysis() {
+      // Force select AI concept if user clicks "Run AI Analysis"
+      document.getElementById('select-strategy').value = 'ai';
+      updateSimulation();
+      showToast(`AI Digital Twin analysis completed in ${lastActiveResult.execMs.toFixed(2)} ms — Advisory updated!`, 'cyan');
+    }
+
+    // =========================================================================
+    // 5. AI DECISION SUPPORT ADVISORY PANEL (HUMAN-FACTORS / ERGONOMICS)
+    // =========================================================================
+    function renderAdvisoryPanel(active, base, params, peakShavingPct, savingsPct) {
+      const container = document.getElementById('advisory-list');
+      const cards = [];
+
+      if (params.strategy === 'baseline') {
+        cards.push({
+          tone: 'rose',
+          title: 'Peak Demand Alert — Unmanaged Grid Draw',
+          body: `Facility draws ${active.peakGrid.toFixed(1)} kW peak from SEC grid without Solar PV or battery dispatch. Switch to Concept 1 (AI Digital Twin) to unlock automated peak shaving.`
+        });
+      } else {
+        // Find max battery charge and discharge hours
+        let maxCh = 0, chHour = 0, maxDis = 0, disHour = 13;
+        active.battPower.forEach((p, t) => {
+          if (p < maxCh) { maxCh = p; chHour = t; }
+          if (p > maxDis) { maxDis = p; disHour = t; }
+        });
+
+        cards.push({
+          tone: 'cyan',
+          title: `Peak Shaving Window (11:00–17:00)`,
+          body: `Dispatch Solar PV + Battery (peak discharge ${maxDis.toFixed(0)} kW at ${HOURS[disHour]}) to cap utility grid import at ${active.peakGrid.toFixed(1)} kW — achieving ${peakShavingPct.toFixed(1)}% peak reduction.`
+        });
+
+        cards.push({
+          tone: 'emerald',
+          title: 'Look-Ahead Pre-Charge Strategy',
+          body: maxCh < -1
+            ? `Charge battery at up to ${Math.abs(maxCh).toFixed(0)} kW around ${HOURS[chHour]} during low-load hours to prepare for the production shift. The SEC tariff is flat across the day, so the battery buys only the energy it will actually discharge later — charging more would simply waste round-trip efficiency.`
+            : `Initial battery reserve (${params.initSoc}%) and ${params.pvCap} kW Riyadh Solar PV sufficiently cover daytime peak demand.`
+        });
+
+        cards.push({
+          tone: 'amber',
+          title: 'Battery Safety Lock (SOC Floor ≥ 5%)',
+          body: `Minimum 24h State of Charge is ${active.minSocReached.toFixed(1)}%. Deep-discharge protection strictly enforces the 5% LFP cell safety floor while maximizing financial savings (${savingsPct.toFixed(1)}%).`
+        });
+
+        cards.push({
+          tone: 'slate',
+          title: 'Grid Voltage Compliance Verified',
+          body: `Simulated bus voltage stays within ${active.minV.toFixed(3)}–${active.maxV.toFixed(3)} p.u. (±${active.maxVoltDevPct.toFixed(1)}% deviation), safely inside the ±20% stability requirement.`
+        });
+      }
+
+      const toneStyles = {
+        cyan: 'bg-cyan-500/10 border-cyan-500/30 text-cyan-300',
+        emerald: 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300',
+        amber: 'bg-amber-500/10 border-amber-500/30 text-amber-300',
+        rose: 'bg-rose-500/10 border-rose-500/30 text-rose-300',
+        slate: 'bg-slate-800/70 border-slate-700 text-slate-200'
+      };
+
+      container.innerHTML = cards.map(c => `
+        <div class="rounded-xl p-3.5 border ${toneStyles[c.tone]}">
+          <div class="text-xs font-bold mb-1">${c.title}</div>
+          <p class="text-[11px] text-slate-300 leading-relaxed">${c.body}</p>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 6. CHART.JS RENDERERS (RESPONSIVE DARK THEME)
+    // =========================================================================
+    const commonChartOptions = {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: {
+          labels: { color: '#cbd5e1', font: { family: 'Inter', size: 11 }, boxWidth: 12 }
+        },
+        tooltip: {
+          backgroundColor: '#0f172a',
+          titleColor: '#f8fafc',
+          bodyColor: '#cbd5e1',
+          borderColor: '#334155',
+          borderWidth: 1,
+          padding: 10
+        }
+      },
+      scales: {
+        x: {
+          ticks: { color: '#94a3b8', font: { size: 10 }, maxTicksLimit: 12 },
+          grid: { color: 'rgba(148, 163, 184, 0.08)' }
+        },
+        y: {
+          ticks: { color: '#94a3b8', font: { size: 10 } },
+          grid: { color: 'rgba(148, 163, 184, 0.08)' }
+        }
+      }
+    };
+
+    function renderDashboardCharts(active) {
+      // Chart A: 24-Hour Power Flow
+      const ctxA = document.getElementById('chartPowerFlow').getContext('2d');
+      if (chartPowerFlow) chartPowerFlow.destroy();
+      chartPowerFlow = new Chart(ctxA, {
+        type: 'line',
+        data: {
+          labels: HOURS,
+          datasets: [
+            {
+              label: 'Facility Load (kW)',
+              data: active.load,
+              borderColor: '#f8fafc',
+              borderWidth: 2.2,
+              borderDash: [5, 4],
+              tension: 0.35,
+              pointRadius: 0
+            },
+            {
+              label: 'Grid Import (kW)',
+              data: active.grid,
+              borderColor: '#f43f5e',
+              backgroundColor: 'rgba(244, 63, 94, 0.14)',
+              fill: true,
+              borderWidth: 2.5,
+              tension: 0.3,
+              pointRadius: 2
+            },
+            {
+              label: 'Riyadh Solar PV (kW)',
+              data: active.solar,
+              borderColor: '#10b981',
+              backgroundColor: 'rgba(16, 185, 129, 0.16)',
+              fill: true,
+              borderWidth: 2,
+              tension: 0.35,
+              pointRadius: 0
+            },
+            {
+              label: 'Battery (+Dis / -Ch kW)',
+              data: active.battPower,
+              borderColor: '#f59e0b',
+              borderWidth: 2,
+              tension: 0.25,
+              pointRadius: 2
+            }
+          ]
+        },
+        options: {
+          ...commonChartOptions,
+          scales: {
+            ...commonChartOptions.scales,
+            y: {
+              ...commonChartOptions.scales.y,
+              title: { display: true, text: 'Power (kW)', color: '#94a3b8', font: { size: 11 } }
+            }
+          }
+        }
+      });
+
+      // Chart B: Battery SOC (%) with 5% Safety Floor
+      const ctxB = document.getElementById('chartSOC').getContext('2d');
+      if (chartSOC) chartSOC.destroy();
+      chartSOC = new Chart(ctxB, {
+        type: 'line',
+        data: {
+          labels: HOURS,
+          datasets: [
+            {
+              label: 'Battery SOC (%)',
+              data: active.soc,
+              borderColor: '#f59e0b',
+              backgroundColor: 'rgba(245, 158, 11, 0.16)',
+              fill: true,
+              borderWidth: 2.5,
+              tension: 0.3,
+              pointRadius: 2
+            },
+            {
+              label: 'Safety Floor (5%)',
+              data: new Array(24).fill(5),
+              borderColor: '#f43f5e',
+              borderDash: [6, 4],
+              borderWidth: 1.8,
+              pointRadius: 0
+            }
+          ]
+        },
+        options: {
+          ...commonChartOptions,
+          scales: {
+            ...commonChartOptions.scales,
+            y: {
+              ...commonChartOptions.scales.y,
+              min: 0,
+              max: 100,
+              title: { display: true, text: 'SOC (%)', color: '#94a3b8', font: { size: 11 } }
+            }
+          }
+        }
+      });
+
+      // Chart C: Simulated Bus Voltage (p.u.)
+      const ctxC = document.getElementById('chartVoltage').getContext('2d');
+      if (chartVoltage) chartVoltage.destroy();
+      chartVoltage = new Chart(ctxC, {
+        type: 'line',
+        data: {
+          labels: HOURS,
+          datasets: [
+            {
+              label: 'Bus Voltage (p.u.)',
+              data: active.voltage,
+              borderColor: '#06b6d4',
+              backgroundColor: 'rgba(6, 182, 212, 0.14)',
+              fill: false,
+              borderWidth: 2.5,
+              tension: 0.3,
+              pointRadius: 2
+            },
+            {
+              label: 'Upper Safe (+20%)',
+              data: new Array(24).fill(1.20),
+              borderColor: 'rgba(244, 63, 94, 0.6)',
+              borderDash: [4, 4],
+              borderWidth: 1.5,
+              pointRadius: 0
+            },
+            {
+              label: 'Lower Safe (-20%)',
+              data: new Array(24).fill(0.80),
+              borderColor: 'rgba(244, 63, 94, 0.6)',
+              borderDash: [4, 4],
+              borderWidth: 1.5,
+              pointRadius: 0
+            }
+          ]
+        },
+        options: {
+          ...commonChartOptions,
+          scales: {
+            ...commonChartOptions.scales,
+            y: {
+              ...commonChartOptions.scales.y,
+              min: 0.75,
+              max: 1.25,
+              title: { display: true, text: 'Voltage (p.u.)', color: '#94a3b8', font: { size: 11 } }
+            }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 7. TAB 2: TECHNICAL FEASIBILITY & FORMAL REQUIREMENTS ENGINE
+    // =========================================================================
+    function renderFeasibilityTab(base, rule, ai, params) {
+      document.getElementById('feasibility-tariff-badge').textContent =
+        params.tariffType === 'industrial'
+          ? 'Active Tariff: SEC Industrial (0.23 SAR/kWh + Peak Charge)'
+          : 'Active Tariff: SEC Commercial Tiered (0.25 / 0.35 SAR/kWh)';
+
+      const rows = [
+        { name: 'Baseline (Utility Grid Only)', res: base, highlight: false },
+        { name: 'Concept 2: Rule-Based Controller', res: rule, highlight: false },
+        { name: 'Concept 1: AI Digital Twin DSS ★', res: ai, highlight: true }
+      ];
+
+      document.getElementById('comparison-tbody').innerHTML = rows.map(r => {
+        const peakShave = ((base.peakGrid - r.res.peakGrid) / base.peakGrid) * 100;
+        const costSave = ((base.dailyBill - r.res.dailyBill) / base.dailyBill) * 100;
+        const rowClass = r.highlight
+          ? 'bg-cyan-500/10 text-white font-semibold'
+          : 'text-slate-300';
+        return `
+          <tr class="${rowClass}">
+            <td class="py-3 px-3 font-sans">${r.name}</td>
+            <td class="py-3 px-3 text-right">${r.res.totalGridKWh.toFixed(0)}</td>
+            <td class="py-3 px-3 text-right">${r.res.peakGrid.toFixed(1)}</td>
+            <td class="py-3 px-3 text-right ${peakShave >= 5 ? 'text-emerald-400' : 'text-slate-400'}">${peakShave.toFixed(1)}%</td>
+            <td class="py-3 px-3 text-right">${r.res.dailyBill.toFixed(1)}</td>
+            <td class="py-3 px-3 text-right ${costSave >= 5 ? 'text-emerald-400' : 'text-slate-400'}">${costSave.toFixed(1)}%</td>
+            <td class="py-3 px-3 text-right text-amber-400">${r.res.minSocReached.toFixed(1)}%</td>
+            <td class="py-3 px-3 text-right text-cyan-400">±${r.res.maxVoltDevPct.toFixed(1)}%</td>
+            <td class="py-3 px-3 text-right">${r.res.execMs.toFixed(2)} ms</td>
+          </tr>
+        `;
+      }).join('');
+
+      // Comparison Bar Charts
+      const labels = ['Baseline', 'Concept 2 (Rule)', 'Concept 1 (AI DSS)'];
+      const ctxCost = document.getElementById('chartCompCost').getContext('2d');
+      if (chartCompCost) chartCompCost.destroy();
+      chartCompCost = new Chart(ctxCost, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Daily Bill (SAR)',
+            data: [+base.dailyBill.toFixed(1), +rule.dailyBill.toFixed(1), +ai.dailyBill.toFixed(1)],
+            backgroundColor: ['rgba(244, 63, 94, 0.75)', 'rgba(245, 158, 11, 0.75)', 'rgba(16, 185, 129, 0.85)'],
+            borderRadius: 8
+          }]
+        },
+        options: {
+          ...commonChartOptions,
+          plugins: { ...commonChartOptions.plugins, legend: { display: false } }
+        }
+      });
+
+      const ctxPeak = document.getElementById('chartCompPeak').getContext('2d');
+      if (chartCompPeak) chartCompPeak.destroy();
+      chartCompPeak = new Chart(ctxPeak, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Peak Grid Demand (kW)',
+            data: [+base.peakGrid.toFixed(1), +rule.peakGrid.toFixed(1), +ai.peakGrid.toFixed(1)],
+            backgroundColor: ['rgba(244, 63, 94, 0.75)', 'rgba(245, 158, 11, 0.75)', 'rgba(6, 182, 212, 0.85)'],
+            borderRadius: 8
+          }]
+        },
+        options: {
+          ...commonChartOptions,
+          plugins: { ...commonChartOptions.plugins, legend: { display: false } }
+        }
+      });
+
+      // 6 Formal Requirements Table (R1-R6)
+      const aiPeakShave = ((base.peakGrid - ai.peakGrid) / base.peakGrid) * 100;
+      const aiSavings = ((base.dailyBill - ai.dailyBill) / base.dailyBill) * 100;
+
+      const reqs = [
+        {
+          id: 'R1',
+          desc: 'Grid Voltage Stability across 24h load & PV swings',
+          metric: 'Max Bus Voltage Deviation',
+          target: 'Within ±20%',
+          priority: 'Must',
+          method: '24h Power-Flow Simulation Log',
+          pass: ai.maxVoltDevPct <= 20
+        },
+        {
+          id: 'R2',
+          desc: 'Peak Utility Demand Shaving without cutting production',
+          metric: 'Peak kW Reduction vs Baseline',
+          target: '≥ 5.0%',
+          priority: 'Must',
+          method: 'Peak Grid Comparison (kW)',
+          pass: aiPeakShave >= 5.0
+        },
+        {
+          id: 'R3',
+          desc: 'Daily Electricity Bill Cost Reduction under SEC Tariffs',
+          metric: 'Daily Bill Reduction (SAR)',
+          target: '≥ 5.0%',
+          priority: 'Must',
+          method: 'SEC Tariff Cost Model Check',
+          pass: aiSavings >= 5.0
+        },
+        {
+          id: 'R4',
+          desc: 'Real-Time AI Analysis & Advisory Dashboard Latency',
+          metric: 'Algorithm Execution Time',
+          target: '< 10,000 ms (10 s)',
+          priority: 'Must',
+          method: 'Performance Timer Benchmark',
+          pass: ai.execMs < 10000
+        },
+        {
+          id: 'R5',
+          desc: 'Battery Cell Deep-Discharge Safety Protection',
+          metric: 'Minimum Battery SOC Reached',
+          target: 'Strictly ≥ 5.0%',
+          priority: 'Must',
+          method: '24h SOC State Audit',
+          pass: ai.minSocReached >= 5.0
+        },
+        {
+          id: 'R6',
+          desc: 'Ergonomic Advisory Reporting & CSV Data Export',
+          metric: 'Plain-English Actions + Export',
+          target: '100% Exportable 24h Log',
+          priority: 'Should',
+          method: 'UI Inspection & CSV Verification',
+          pass: true
+        }
+      ];
+
+      document.getElementById('requirements-tbody').innerHTML = reqs.map(r => `
+        <tr class="text-slate-300">
+          <td class="py-3 px-3 font-mono font-bold text-cyan-400">${r.id}</td>
+          <td class="py-3 px-3 text-white font-medium">${r.desc}</td>
+          <td class="py-3 px-3 text-slate-400">${r.metric}</td>
+          <td class="py-3 px-3 font-mono text-emerald-400">${r.target}</td>
+          <td class="py-3 px-3">
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold ${r.priority === 'Must' ? 'bg-rose-500/15 text-rose-300 border border-rose-500/30' : 'bg-amber-500/15 text-amber-300 border border-amber-500/30'}">${r.priority}</span>
+          </td>
+          <td class="py-3 px-3 text-slate-400">${r.method}</td>
+          <td class="py-3 px-3 text-center">
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${r.pass ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40' : 'bg-rose-500/20 text-rose-400 border border-rose-500/40'}">${r.pass ? 'PASS' : 'FAIL'}</span>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 8. TAB 3: INTERACTIVE WEIGHTED DECISION MATRIX
+    // =========================================================================
+    const DEFAULT_MATRIX = [
+      { name: 'Peak Shaving & Cost Savings', weight: 30, c1: 9, c2: 5 },
+      { name: 'Dynamic Tariff Adaptability', weight: 20, c1: 9, c2: 3 },
+      { name: 'Technical Feasibility & Speed (<10s)', weight: 15, c1: 8, c2: 10 },
+      { name: 'Battery Safety Compliance (SOC ≥ 5%)', weight: 15, c1: 9, c2: 8 },
+      { name: 'Dashboard Usability / Ergonomics', weight: 10, c1: 9, c2: 4 },
+      { name: 'Development Cost / BOM (Software-Only)', weight: 10, c1: 9, c2: 10 }
+    ];
+
+    let matrixState = JSON.parse(JSON.stringify(DEFAULT_MATRIX));
+
+    function renderMatrix() {
+      let totalC1 = 0;
+      let totalC2 = 0;
+
+      document.getElementById('matrix-tbody').innerHTML = matrixState.map((row, idx) => {
+        const w1 = (row.weight / 100) * row.c1;
+        const w2 = (row.weight / 100) * row.c2;
+        totalC1 += w1;
+        totalC2 += w2;
+
+        return `
+          <tr class="text-slate-300">
+            <td class="py-3 px-3 font-medium text-white">${row.name}</td>
+            <td class="py-3 px-3 text-center font-mono text-slate-300">${row.weight}%</td>
+            <td class="py-3 px-3 text-center">
+              <input type="number" min="1" max="10" value="${row.c1}"
+                onchange="updateMatrixScore(${idx}, 'c1', this.value)"
+                class="w-16 text-center font-mono bg-slate-900 border border-cyan-500/40 rounded-lg py-1 text-cyan-300 focus:outline-none focus:border-cyan-400" />
+            </td>
+            <td class="py-3 px-3 text-right font-mono text-cyan-300">${w1.toFixed(2)}</td>
+            <td class="py-3 px-3 text-center">
+              <input type="number" min="1" max="10" value="${row.c2}"
+                onchange="updateMatrixScore(${idx}, 'c2', this.value)"
+                class="w-16 text-center font-mono bg-slate-900 border border-amber-500/40 rounded-lg py-1 text-amber-300 focus:outline-none focus:border-amber-400" />
+            </td>
+            <td class="py-3 px-3 text-right font-mono text-amber-300">${w2.toFixed(2)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('matrix-total-c1').textContent = `${totalC1.toFixed(2)} / 10`;
+      document.getElementById('matrix-total-c2').textContent = `${totalC2.toFixed(2)} / 10`;
+
+      const winnerBanner = document.getElementById('matrix-winner-banner');
+      if (totalC1 >= totalC2) {
+        const margin = (totalC1 - totalC2).toFixed(2);
+        winnerBanner.innerHTML = `
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Selected Winning Concept</span>
+            <h3 class="text-sm sm:text-base font-bold text-white mt-0.5">Concept 1: Digital Twin &amp; AI Decision Support System (${totalC1.toFixed(2)} vs ${totalC2.toFixed(2)})</h3>
+          </div>
+          <span class="font-mono text-xs font-bold px-3 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 self-start sm:self-center">
+            +${margin} pts Lead
+          </span>
+        `;
+      } else {
+        const margin = (totalC2 - totalC1).toFixed(2);
+        winnerBanner.innerHTML = `
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Selected Winning Concept</span>
+            <h3 class="text-sm sm:text-base font-bold text-white mt-0.5">Concept 2: Traditional Rule-Based Controller (${totalC2.toFixed(2)} vs ${totalC1.toFixed(2)})</h3>
+          </div>
+          <span class="font-mono text-xs font-bold px-3 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 self-start sm:self-center">
+            +${margin} pts Lead
+          </span>
+        `;
+      }
+    }
+
+    function updateMatrixScore(idx, col, val) {
+      let num = parseInt(val, 10);
+      if (isNaN(num)) num = 1;
+      num = Math.max(1, Math.min(10, num));
+      matrixState[idx][col] = num;
+      renderMatrix();
+    }
+
+    function resetMatrix() {
+      matrixState = JSON.parse(JSON.stringify(DEFAULT_MATRIX));
+      renderMatrix();
+      showToast('Decision matrix reset to Team 17 baseline scores.', 'emerald');
+    }
+
+    // =========================================================================
+    // 9. TAB NAVIGATION, CSV EXPORT & TOAST NOTIFICATIONS
+    // =========================================================================
+    function switchTab(tabId) {
+      ['tab-dashboard', 'tab-feasibility', 'tab-matrix'].forEach(id => {
+        const section = document.getElementById(id);
+        const btn = document.getElementById(`btn-${id}`);
+        if (id === tabId) {
+          section.classList.remove('hidden');
+          btn.classList.add('tab-btn-active');
+          btn.classList.remove('text-slate-300', 'border-slate-800');
+        } else {
+          section.classList.add('hidden');
+          btn.classList.remove('tab-btn-active');
+          btn.classList.add('text-slate-300', 'border-slate-800');
+        }
+      });
+
+      // Trigger clean chart resize after tab becomes visible
+      setTimeout(() => {
+        if (chartPowerFlow) chartPowerFlow.resize();
+        if (chartSOC) chartSOC.resize();
+        if (chartVoltage) chartVoltage.resize();
+        if (chartCompCost) chartCompCost.resize();
+        if (chartCompPeak) chartCompPeak.resize();
+      }, 60);
+    }
+
+    function exportCSV() {
+      if (!lastActiveResult) return;
+      const r = lastActiveResult;
+      const params = getParams();
+      const headers = ['Hour', 'Facility_Load_kW', 'Riyadh_Solar_PV_kW', 'Grid_Import_kW', 'Battery_Power_kW', 'Battery_SOC_Pct', 'Bus_Voltage_pu', 'SEC_Tariff_SAR_kWh'];
+      const lines = [headers.join(',')];
+
+      for (let t = 0; t < 24; t++) {
+        lines.push([
+          HOURS[t],
+          r.load[t].toFixed(2),
+          r.solar[t].toFixed(2),
+          r.grid[t].toFixed(2),
+          r.battPower[t].toFixed(2),
+          r.soc[t].toFixed(2),
+          r.voltage[t].toFixed(4),
+          getHourlyTariff(t, params.tariffType).toFixed(2)
+        ].join(','));
+      }
+
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Team17_Riyadh_Microgrid_${params.strategy}_${params.tariffType}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      showToast('24-hour simulation report exported as CSV.', 'emerald');
+    }
+
+    function showToast(message, tone = 'cyan') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const borderCol = tone === 'emerald' ? 'border-emerald-500/50 text-emerald-300' : 'border-cyan-500/50 text-cyan-300';
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl bg-slate-900/95 border ${borderCol} shadow-2xl text-xs font-semibold flex items-center gap-2 transition-all duration-300`;
+      toast.innerHTML = `<span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    // Initialize application on window load
+    window.onload = function () {
+      try {
+        updateSimulation();
+        renderMatrix();
+      } catch (err) {
+        console.error('Simulation initialization error:', err);
+      }
+    };
+  </script>
+</body>
+</html>
