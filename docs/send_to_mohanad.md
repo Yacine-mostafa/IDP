@@ -1,35 +1,39 @@
-مهند، خلصت كل شي. هذا الملخص:
+Mohanad, my part is done. Everything below.
 
-*رابط المستودع (عام ويشتغل لأي أحد):*
+**Repo (public, works for anyone):**
 https://github.com/Yacine-mostafa/IDP
 
-*ملف التسليم الكامل* فيه كل اللي طلبته (الصياغة الرياضية، مخطط النظام، عقد التكامل مع رضا، معالجة الأخطاء، الأدوات بإصداراتها، سجل التغييرات، المشاكل التقنية، بيئة الاختبار، المخاطر، التكاليف، إفصاح الذكاء الاصطناعي، المراجع، القيود):
+Tested by cloning it fresh into an empty folder and running all three scripts cold — all checks passed.
+
+**Full handover doc** with everything you asked for (maths, block diagram, integration contract with Ridha, error handling, tools + versions, changelog, technical problems, test environment, risks, costs, AI disclosure, references, limitations):
 `docs/Yacine_Final_Report_Package.md`
 
-*الأرقام النهائية (500 kWh + 150 kWp، صناعي):*
-• شبكة فقط: 773.42 ريال/يوم — 282.0 kW — 456 A
-• Rule-Based: 486.89 — 203.9 kW — 330 A
-• AI: 462.90 — 121.5 kW — 196 A
-• AI مقابل Rule-Based: ناقص 4.9% فاتورة، ناقص 40.4% ذروة ≈ 8,756 ريال/سنة
-• AI مقابل شبكة فقط: ناقص 40.1% فاتورة، ناقص 56.9% ذروة
-• الحمل مغطى 100%، SOC بين 5% و 95%، كل الفحوصات نجحت
+**Final numbers (500 kWh BESS + 150 kWp PV, SEC industrial):**
+- Grid only: 773.42 SAR/day — 282.0 kW — 456 A
+- Rule-Based: 486.89 SAR/day — 203.9 kW — 330 A
+- AI: 462.90 SAR/day — 121.5 kW — 196 A
+- AI vs Rule-Based: −4.9% bill, −40.4% peak ≈ 8,756 SAR/year
+- AI vs Grid-only: −40.1% bill, −56.9% peak
+- Load 100% served, SOC stays within 5%–95%, all checks PASS
 
-*اختبار الـ 30 محاولة:*
-الزمن يعتمد على انشغال الجهاز، فلازم نكتبه مع الشرط:
-• جهاز غير مشغول: *7.2 ± 0.2 ms*
-• جهاز مشغول (load 16.5): *15.3 ± 3.6 ms*
-• المطلوب أقل من 10 ثواني → ناجح في كل الحالات بهامش 654 لين 1385 مرة
-• النتائج المحسوبة *ما تغيرت ولا مرة* في أي تشغيل — الكود deterministic
+**30-trial benchmark:**
+Execution time depends on how busy the machine is, so it must be quoted with its condition:
+- Idle machine: **7.2 ± 0.2 ms**
+- Busy machine (load 16.5 on 8 cores): **15.3 ± 3.6 ms**
+- Requirement is <10 s → PASS in every case, 654× to 1,385× margin
+- The computed results were **identical in every single run** — the code is deterministic
 
-*الصور (SVG و PNG عالي الدقة):* `docs/figures/`
-مخطط النظام + مقارنة السيناريوهات + منحنى الـ 24 ساعة
+Don't quote a bare number without the condition. If the professor re-runs it on a busy laptop he'll get something different and we'd be defending a figure we can't reproduce.
 
-*3 نقاط مهمة لازم نتفق عليها قبل التسليم:*
+**Figures** (SVG + high-res PNG): `docs/figures/`
+System block diagram, scenario comparison, 24-hour power flow curve.
 
-1) *Streamlit* — الواجب الثاني وعد بـ Streamlit + Plotly على Streamlit Cloud. اللي موجود فعلياً ملف HTML واحد بـ Chart.js. سجلتها كتغيير تقني موثّق، بس لازم تعرفها وانت تكتب لرضا.
+**3 things we need to agree before submitting:**
 
-2) *ما نسميه machine learning* — الواجب الثاني كاتبها "deterministic optimiser" وهذا الصحيح. لو كتبناها AI/ML والدكتور سأل وين بيانات التدريب، بنوقع.
+1. **Streamlit.** Assignment 2 promised Streamlit + Plotly on Streamlit Community Cloud. What actually exists is a single HTML file with Chart.js. I logged it as a documented technology change, but you should know before you write to Ridha — you've been asking him for app.py and a live URL that don't exist.
 
-3) *كل رقم لازم يوضح مقابل إيش* — الـ 4.9% مقابل Rule-Based، والـ 40.1% مقابل الشبكة فقط.
+2. **Don't call it machine learning.** Assignment 2 correctly says "deterministic optimiser". There's no trained model, no neural net, no training data. If the report says AI/ML and he asks where the training data is, we're stuck.
 
-*باقي عليّ:* التوقيع، ونسبة المساهمة (اقترح 33% لكل واحد — تأكد انها نفسها عند الثلاثة).
+3. **Every number needs its baseline stated.** 4.9% is vs Rule-Based, 40.1% is vs Grid-only. Don't let them get mixed up.
+
+**Outstanding from me:** signature, and the contribution split — I suggest 33% each, but make sure all three of us submit the same number.
