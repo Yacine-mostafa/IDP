@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>AI Engine — Inputs &amp; Outputs</title>
+<style>
+body{font-family:"Times New Roman",Georgia,serif;font-size:12pt;line-height:1.5;color:#111;margin:40px;}
+h1{font-size:18pt;border-bottom:3px solid #1a4d8f;padding-bottom:6px;color:#1a4d8f;margin-bottom:4px;}
+h2{font-size:14pt;color:#1a4d8f;margin-top:22px;border-left:4px solid #1a4d8f;padding-left:8px;}
+.sub{color:#555;font-size:11pt;margin-top:0;}
+table{border-collapse:collapse;width:100%;margin:10px 0 16px 0;font-size:11pt;}
+th{background:#1a4d8f;color:#fff;text-align:left;padding:7px 9px;border:1px solid #1a4d8f;}
+td{padding:6px 9px;border:1px solid #bbb;vertical-align:top;}
+tr:nth-child(even) td{background:#f4f7fb;}
+.hi td{background:#e8f4e8 !important;font-weight:bold;}
+.num{text-align:right;}
+p{text-align:justify;}
+.box{background:#f4f7fb;border-left:4px solid #1a4d8f;padding:10px 14px;margin:14px 0;}
+.src{font-size:10pt;color:#444;border-top:1px solid #ccc;padding-top:10px;margin-top:24px;}
+</style></head><body>
+
+<h1>AI Engine — Inputs &amp; Outputs</h1>
+<p class="sub"><b>Yasin</b> — AI &amp; Data workstream | Assignment 2</p>
+
+<h2>1. Summary paragraph</h2>
+<p>The AI engine is a decision-support layer, not a hardware controller. Each run it reads five inputs: the 24-hour factory load forecast in kW, taken from real metered steel-plant data [S2]; hourly Riyadh solar availability as a 0–1 factor, computed from PVGIS-SARAH3 plane-of-array irradiance and ambient temperature [S1]; the official SEC energy rate in SAR/kWh [S3]; the SEC fixed monthly charge levied on the service breaker capacity [S3]; and the live battery state (state of charge, usable capacity, inverter rating, 5% floor / 95% ceiling, 96% efficiency). Because the PVGIS export supplies irradiance rather than electrical power, PV output is derived using an NOCT cell-temperature model and a c-Si temperature coefficient of −0.38%/°C; this is essential in Riyadh, where the modelled cell temperature reaches <b>72.1 °C at midday and costs 17.9% of rated output</b>. From these inputs the engine computes the net load for each hour and searches for the grid-import profile that minimises the <b>total bill — energy charge plus the fixed breaker charge</b> — while serving 100% of the factory load in every hour and never breaching the battery's safety limits.</p>
+<div class="box">A key consequence of the published SEC schedule is that the fixed charge is a <b>step function of breaker ampacity, not a linear charge per kW</b>. The optimiser's goal is therefore not to minimise peak demand for its own sake, but to land the plant in the cheapest breaker band it can physically hold.</div>
+
+<h2>2. Inputs</h2>
+<table>
+<tr><th>#</th><th>Input</th><th>Form</th><th>Source</th></tr>
+<tr><td>I1</td><td>Factory load forecast</td><td>24 × kW</td><td>UCI steel plant [S2]</td></tr>
+<tr><td>I2</td><td>Solar availability</td><td>24 × factor 0–1 × kWp</td><td>PVGIS-SARAH3 irradiance + temperature [S1]</td></tr>
+<tr><td>I3</td><td>SEC energy rate</td><td>SAR/kWh</td><td>SEC consumption tariff [S3]</td></tr>
+<tr><td>I4</td><td>SEC fixed charge</td><td>SAR/month by breaker amperes</td><td>SEC fixed tariff [S3]</td></tr>
+<tr><td>I5</td><td>Battery &amp; plant state</td><td>SOC %, kWh, kW rating, 5%/95%, η 96%</td><td>Digital twin / datasheet</td></tr>
+</table>
+
+<h2>3. Outputs</h2>
+<table>
+<tr><th>#</th><th>Output</th><th>Form</th><th>Used by</th></tr>
+<tr><td>O1</td><td>Battery dispatch schedule</td><td>24 × kW (+ discharge / − charge)</td><td>Operator</td></tr>
+<tr><td>O2</td><td>Recommended grid cap + breaker rating</td><td>kW, A, tariff band</td><td>Operator / electrical design</td></tr>
+<tr><td>O3</td><td>Projected grid import + SOC curves</td><td>24 × kW, 24 × %</td><td>Dashboard</td></tr>
+<tr><td>O4</td><td>Forecast bill + saving vs Rule-Based</td><td>SAR/day, %, kW</td><td>Plant manager</td></tr>
+<tr><td>O5</td><td>Plain-language recommendation + checks</td><td>Text, pass/fail flags</td><td>Manager / engineer</td></tr>
+</table>
+
+<h2>4. Results — SEC Industrial tariff (150 kWp PV + 500 kWh BESS)</h2>
+<table>
+<tr><th>Scenario</th><th class="num">Energy SAR</th><th class="num">Fixed SAR</th><th class="num">Bill SAR/day</th><th class="num">Peak kW</th><th class="num">Breaker</th><th>Tariff band</th></tr>
+<tr><td>Grid only</td><td class="num">743.42</td><td class="num">30.00</td><td class="num">773.42</td><td class="num">282.0</td><td class="num">456 A</td><td>300+ → 900 SAR/mo</td></tr>
+<tr><td>Rule-Based</td><td class="num">456.89</td><td class="num">30.00</td><td class="num">486.89</td><td class="num">203.9</td><td class="num">330 A</td><td>300+ → 900 SAR/mo</td></tr>
+<tr class="hi"><td>AI Digital Twin</td><td class="num">446.23</td><td class="num">16.67</td><td class="num">462.90</td><td class="num">121.5</td><td class="num">196 A</td><td>≤199 A → 500 SAR/mo</td></tr>
+</table>
+<p><b>AI vs Rule-Based: −23.99 SAR/day (−4.9%), −82.4 kW peak (−40.4%) ≈ 8,756 SAR/year.</b><br>
+AI vs grid-only baseline: bill −40.1%, peak −56.9%. Commercial tariff: 29.55 SAR/day (4.2%) ≈ 10,785 SAR/year.<br>
+Execution time <b>7.4 ms</b> (requirement &lt; 10 s). All constraint checks pass.</p>
+
+<h2>5. Where the saving comes from</h2>
+<table>
+<tr><th>Mechanism</th><th class="num">SAR/day</th><th>Explanation</th></tr>
+<tr><td>Energy</td><td class="num">10.66</td><td>AI captures more surplus solar — grid import 1,986 &rarr; 1,940 kWh/day</td></tr>
+<tr><td>Fixed charge</td><td class="num">13.33</td><td>Peak 203.9 → 121.5 kW drops the breaker 330 A → 196 A, moving the plant out of the 300 A+ band (900 SAR/mo) into ≤199 A (500 SAR/mo)</td></tr>
+</table>
+<p><b>Why Rule-Based loses:</b> the real load peaks at 19:00, after sunset, but the rule-based controller discharges on a fixed 12:00–17:00 clock — so its battery is idle during the actual peak, and that 203.9 kW forces the larger breaker. The AI also exploits the plant's real 12:00 lunch shutdown (load 32 kW, solar at its daily maximum) to refill the battery free of charge before the evening peak. No fixed time rule can do that.</p>
+
+<h2>6. Sizing basis — why 500 kWh was adopted</h2>
+<p>Because the SEC fixed tariff is <b>banded, not linear</b>, battery capacity has a threshold effect. At 500 kWh the AI holds the peak at 196 A, inside the 100–199 A band (500 SAR/month); at 400 kWh it holds only 212 A, landing in the 200–299 A band (700 SAR/month):</p>
+<table>
+<tr><th>BESS kWh</th><th class="num">AI peak kW</th><th class="num">Breaker</th><th class="num">Fixed SAR/month</th><th class="num">Bill SAR/day</th></tr>
+<tr><td>400</td><td class="num">131.1</td><td class="num">212 A</td><td class="num">700</td><td class="num">482.95</td></tr>
+<tr><td>450</td><td class="num">125.4</td><td class="num">203 A</td><td class="num">700</td><td class="num">474.11</td></tr>
+<tr class="hi"><td>500 (team spec, adopted)</td><td class="num">121.5</td><td class="num">196 A</td><td class="num">500</td><td class="num">462.90</td></tr>
+<tr><td>600</td><td class="num">113.6</td><td class="num">184 A</td><td class="num">500</td><td class="num">453.81</td></tr>
+</table>
+<p>Upgrading the battery from 400 to 500 kWh crosses the 199 A boundary and saves a further <b>20.05 SAR/day ≈ 7,318 SAR/year</b>. This is the highest-value design change available and is recommended for the final specification.</p>
+
+<p class="src"><b>Sources.</b> [S1] PVGIS-SARAH3, 24.550 N / 46.900 E, elev. 576 m, slope 24°, azimuth 4°, hourly 2022–2023 (17,520 records, irradiance + ambient temperature).<br>
+[S2] UCI <i>Steel Industry Energy Consumption</i>, 35,040 records @ 15-min, weekday profile, real hourly peak 281.6 kW (used essentially unscaled, ×1.0014); measured lagging power factor 89.3% at peak production hours, used for breaker sizing.<br>
+[S3] SEC published "New Electricity Service Tariff": industrial energy 23 halalas/kWh single rate; commercial 25 halalas up to 6,000 kWh/month and 35 above; fixed tariff for industrial / commercial / government services 350 / 500 / 700 / 900 SAR/month for breaker bands 20–99 / 100–199 / 200–299 / 300+ A. Breaker sizing at 400 V three-phase, PF 0.893.</p>
+</body></html>

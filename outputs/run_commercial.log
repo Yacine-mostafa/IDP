@@ -1,0 +1,40 @@
+============================================================================
+STEP 2 - 24-HOUR SCENARIO BENCHMARK  (SEC COMMERCIAL tariff)
+============================================================================
+PV 150 kWp | BESS 500 kWh @0.5C | SOC start 50% | floor 5%
+Plant demand: 3232 kWh/day, peak 282 kW | Solar yield: 1119 kWh/day
+
+Scenario                 Energy   Fixed     TOTAL     Peak  Breaker        Band
+                            SAR     SAR   SAR/day       kW        A   SAR/month
+----------------------------------------------------------------------------
+S0 Baseline (grid)      1111.30   30.00   1141.30    282.0      456    300+ 900
+S1 Rule-Based            675.27   30.00    705.27    203.9      330    300+ 900
+S2 AI Digital Twin       659.05   16.67    675.72    121.5      196  <=199A 500
+----------------------------------------------------------------------------
+
+>>> HEADLINE RESULT  (AI vs Rule-Based) <<<
+  Daily bill   : 705.27 -> 675.72 SAR   (saves 29.55 SAR/day, 4.2%)
+  Peak demand  : 203.9 -> 121.5 kW   (cuts 82.4 kW, 40.4%)
+  Annualised   : 10,785 SAR/year saved vs Rule-Based
+
+  vs S0 Baseline: bill -40.8%, peak -56.9%
+
+  Breaker: Rule-Based needs 330 A (900 SAR/month fixed), AI needs 196 A (500 SAR/month)
+  -> peak shaving moves the plant DOWN a breaker band, saving 400 SAR/month on the fixed tariff
+  AI bill-optimal grid cap: 121.48 kW (min physically feasible 120.60 kW)
+  Surplus solar curtailed: 15.7 kWh/day
+
+--- VERIFICATION (runtime 7.6 ms) ---
+  [PASS] R_energy_balance_closes
+  [PASS] R_soc_floor_>=5pct
+  [PASS] R_soc_ceiling_<=95pct
+  [PASS] R_load_100pct_served
+  [PASS] R_runtime_under_10s
+  [PASS] R_ai_beats_rule_on_bill
+  [PASS] R_ai_beats_rule_on_peak
+
+Written -> /Users/yacineelkeikeli/Desktop/IDP/outputs/commercial/scenario_comparison.csv
+Written -> /Users/yacineelkeikeli/Desktop/IDP/outputs/commercial/hourly_dispatch_ai.csv
+Written -> /Users/yacineelkeikeli/Desktop/IDP/outputs/commercial/results_summary.json
+
+ALL CHECKS PASSED

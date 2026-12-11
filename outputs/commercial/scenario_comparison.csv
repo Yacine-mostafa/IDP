@@ -1,0 +1,4 @@
+Scenario,Energy_Cost_SAR,Demand_Charge_SAR,Total_Bill_SAR,Peak_Grid_kW,Grid_Import_kWh,Bill_Saving_vs_RuleBased_SAR,Peak_Reduction_vs_RuleBased_kW
+S0_Baseline_Grid_Only,1111.30,30.00,1141.30,282.0,3232.3,-436.03,-78.1
+S1_Rule_Based,675.27,30.00,705.27,203.9,1986.5,0.00,0.0
+S2_AI_Digital_Twin,659.05,16.67,675.72,121.5,1940.1,29.55,82.4

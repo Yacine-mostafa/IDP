@@ -1,0 +1,13 @@
+# No third-party packages are required.
+#
+# This project runs on the Python 3 standard library ONLY.
+# Modules used: csv, os, time, json, statistics, collections, importlib, sys, platform
+#
+# Verified on Python 3.9.6 (macOS). Any Python >= 3.7 will work.
+#
+#   python3 scripts/01_build_dataset.py
+#   python3 scripts/02_simulate_ems.py
+#   python3 scripts/03_benchmark.py
+#
+# Deliberately NOT used: pandas, numpy, scipy, matplotlib, scikit-learn.
+# The optimiser is hand-written, not a library solver.

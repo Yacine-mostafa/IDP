@@ -1,0 +1,40 @@
+============================================================================
+STEP 2 - 24-HOUR SCENARIO BENCHMARK  (SEC INDUSTRIAL tariff)
+============================================================================
+PV 150 kWp | BESS 500 kWh @0.5C | SOC start 50% | floor 5%
+Plant demand: 3232 kWh/day, peak 282 kW | Solar yield: 1119 kWh/day
+
+Scenario                 Energy   Fixed     TOTAL     Peak  Breaker        Band
+                            SAR     SAR   SAR/day       kW        A   SAR/month
+----------------------------------------------------------------------------
+S0 Baseline (grid)       743.42   30.00    773.42    282.0      456    300+ 900
+S1 Rule-Based            456.89   30.00    486.89    203.9      330    300+ 900
+S2 AI Digital Twin       446.23   16.67    462.90    121.5      196  <=199A 500
+----------------------------------------------------------------------------
+
+>>> HEADLINE RESULT  (AI vs Rule-Based) <<<
+  Daily bill   : 486.89 -> 462.90 SAR   (saves 23.99 SAR/day, 4.9%)
+  Peak demand  : 203.9 -> 121.5 kW   (cuts 82.4 kW, 40.4%)
+  Annualised   : 8,756 SAR/year saved vs Rule-Based
+
+  vs S0 Baseline: bill -40.1%, peak -56.9%
+
+  Breaker: Rule-Based needs 330 A (900 SAR/month fixed), AI needs 196 A (500 SAR/month)
+  -> peak shaving moves the plant DOWN a breaker band, saving 400 SAR/month on the fixed tariff
+  AI bill-optimal grid cap: 121.48 kW (min physically feasible 120.60 kW)
+  Surplus solar curtailed: 15.7 kWh/day
+
+--- VERIFICATION (runtime 7.4 ms) ---
+  [PASS] R_energy_balance_closes
+  [PASS] R_soc_floor_>=5pct
+  [PASS] R_soc_ceiling_<=95pct
+  [PASS] R_load_100pct_served
+  [PASS] R_runtime_under_10s
+  [PASS] R_ai_beats_rule_on_bill
+  [PASS] R_ai_beats_rule_on_peak
+
+Written -> /Users/yacineelkeikeli/Desktop/IDP/outputs/scenario_comparison.csv
+Written -> /Users/yacineelkeikeli/Desktop/IDP/outputs/hourly_dispatch_ai.csv
+Written -> /Users/yacineelkeikeli/Desktop/IDP/outputs/results_summary.json
+
+ALL CHECKS PASSED

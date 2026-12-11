@@ -1,0 +1,145 @@
+# Digital Twin Smart Microgrid EMS — Data & AI Optimisation Workstream
+
+**Course project — Assignment 3 (final report)**
+**Workstream owner:** Yacine Elkeikeli — AI & Data (back-end, data pipeline, optimiser)
+
+A 24-hour energy-management simulation for a Riyadh industrial facility with rooftop PV and
+battery storage. It compares three control strategies against the official Saudi Electricity
+Company (SEC) tariff and proves that an AI optimiser beats a conventional rule-based
+controller on both electricity cost and peak demand.
+
+---
+
+## Headline result (SEC Industrial tariff · 150 kWp PV · 500 kWh BESS)
+
+| Scenario | Bill SAR/day | Peak kW | Breaker | SEC fixed band |
+|---|---|---|---|---|
+| S0 — Grid only (no PV, no battery) | 773.42 | 282.0 | 456 A | 300+ A → 900 SAR/mo |
+| S1 — Rule-Based controller | 486.89 | 203.9 | 330 A | 300+ A → 900 SAR/mo |
+| **S2 — AI Digital Twin** | **462.90** | **121.5** | **196 A** | **100–199 A → 500 SAR/mo** |
+
+- **AI vs Rule-Based:** −23.99 SAR/day (**−4.9 %**), −82.4 kW peak (**−40.4 %**) ≈ **8,756 SAR/year**
+- **AI vs Grid-only:** bill **−40.1 %**, peak **−56.9 %**
+- **Execution time:** **7.2 ± 0.2 ms** (n = 30) against a < 10 s requirement — ~1,385× faster
+- All constraint checks PASS; results are bit-identical across all 30 trials (deterministic)
+
+---
+
+## Quick start
+
+No installation and no `pip install` required — Python 3 standard library only.
+
+```bash
+git clone <this-repo-url>
+cd IDP
+
+python3 scripts/01_build_dataset.py     # merge the 3 sources -> data/microgrid_24h_dataset.csv
+python3 scripts/02_simulate_ems.py      # run the 3-scenario benchmark -> outputs/
+python3 scripts/03_benchmark.py 30      # 30-trial execution-time test -> outputs/
+```
+
+Optional variants (environment variables):
+
+```bash
+TARIFF=commercial python3 scripts/02_simulate_ems.py    # SEC commercial tariff
+BATT_KWH=400 python3 scripts/02_simulate_ems.py         # different battery size
+PV_KWP=200   python3 scripts/02_simulate_ems.py         # different array size
+OUTDIR=/tmp/run python3 scripts/02_simulate_ems.py      # write results elsewhere
+```
+
+---
+
+## Folder structure
+
+```
+IDP/
+├── README.md                    This file
+├── requirements.txt             Confirms: standard library only
+├── data/
+│   ├── raw/                     Unmodified source data as downloaded
+│   │   ├── pvgis_riyadh_SA3_2022_2023.csv    [S1] PVGIS-SARAH3, 17,520 hourly records
+│   │   ├── pvgis_riyadh_SA3_2022_2023.json   [S1] same series, JSON form
+│   │   └── Steel_industry_data.csv           [S2] UCI, 35,040 records @ 15-min
+│   └── microgrid_24h_dataset.csv             THE LOCKED 24-HOUR FILE (team input)
+├── scripts/
+│   ├── 01_build_dataset.py      Merges the 3 sources into the 24-hour table
+│   ├── 02_simulate_ems.py       3-scenario simulation + optimiser + billing
+│   └── 03_benchmark.py          30-trial execution-time benchmark
+├── outputs/
+│   ├── scenario_comparison.csv  Bill + peak for S0 / S1 / S2
+│   ├── hourly_dispatch_ai.csv   24-hour AI dispatch schedule (input to the dashboard)
+│   ├── results_summary.json     Machine-readable results + verification flags
+│   ├── benchmark_30_trials.csv  All 30 timing trials + statistics
+│   └── commercial/              Same outputs under the SEC commercial tariff
+└── docs/
+    ├── Yasin_AI_Inputs_Outputs.md   Report section: AI inputs & outputs
+    ├── AI_tools_disclosure.md       Academic integrity disclosure
+    └── formatted/                   Word / HTML / image versions
+```
+
+---
+
+## Key functions
+
+### `01_build_dataset.py`
+| Function | Purpose |
+|---|---|
+| `load_pvgis_profile(path)` | Reads PVGIS irradiance, converts UTC→Riyadh (+3), applies the NOCT cell-temperature model, returns the 24-hour normalised PV profile |
+| `load_uci_profile(path)` | Reads UCI 15-min meter data, corrects interval-END timestamps, aggregates to hourly weekday means |
+| `sec_tariff(hour, type)` | Returns the marginal SEC energy rate in SAR/kWh |
+| `main()` | Merges all three sources and writes `microgrid_24h_dataset.csv` |
+
+### `02_simulate_ems.py`
+| Function | Purpose |
+|---|---|
+| `load_dataset()` | Loads the 24-hour merged table |
+| `required_breaker_amps(kw)` | Converts peak kW to service breaker amperes (3-phase, 400 V, PF 0.893) |
+| `fixed_charge_sar_month(kw)` | Maps the breaker rating to the SEC fixed-tariff band (step function) |
+| `energy_cost_sar_day(kwh)` | Energy charge, applying SEC monthly consumption tiers correctly |
+| `billing(grid, tariff)` | Total daily bill = energy charge + fixed charge; also returns peak and breaker |
+| `run_baseline(load)` | S0 — grid-only, no PV, no battery |
+| `run_rule_based(load, pv)` | S1 — fixed-clock controller (charge 01–04, discharge 12–17) |
+| `run_ai(load, pv, tariff)` | S2 — three-stage tariff-aware optimiser (see the maths section of the report) |
+| `main()` | Runs all three scenarios, verifies constraints, writes outputs |
+
+### `03_benchmark.py`
+| Function | Purpose |
+|---|---|
+| `one_trial(...)` | Times one complete optimisation pass with `time.perf_counter()` |
+| `main()` | Runs 30 trials after one untimed warm-up, reports mean ± SD, min, max, median |
+
+---
+
+## Data sources
+
+| Ref | Source | Detail |
+|---|---|---|
+| **[S1]** | European Commission **PVGIS** (PVGIS-SARAH3) | 24.550 °N / 46.900 °E, elev. 576 m, slope 24°, azimuth 4°, hourly 2022–2023 (17,520 records). Export is **irradiance only**, so PV electrical output is computed in `01_build_dataset.py` using an NOCT cell-temperature model (c-Si γ = −0.38 %/°C, 14 % system losses). Peak modelled cell temperature **72.1 °C** → **17.9 % derating**. |
+| **[S2]** | **UCI Machine Learning Repository** — *Steel Industry Energy Consumption* | 35,040 records at 15-minute resolution, weekday profile. Timestamps are interval-END and handled accordingly. Real hourly peak 281.6 kW, used essentially unscaled (×1.0014) at the 282 kW facility rating. Measured lagging power factor 89.3 % at peak production hours, used for breaker sizing. |
+| **[S3]** | **Saudi Electricity Company (SEC)** — published "New Electricity Service Tariff" | Energy: industrial **23 halalas/kWh** single rate; commercial 25 halalas up to 6,000 kWh/month, 35 above. These are **monthly consumption tiers, not time-of-day peak hours** — the schedule has **no time-of-use component**. Fixed charge is billed on **breaker capacity in amperes**: 350 / 500 / 700 / 900 SAR/month for 20–99 / 100–199 / 200–299 / 300+ A. |
+
+---
+
+## System design parameters
+
+| Parameter | Value |
+|---|---|
+| PV array | 150 kWp |
+| Battery (BESS) | 500 kWh, 0.5 C (250 kW inverter) |
+| SOC limits | 5 % floor (hard safety) / 95 % ceiling |
+| Round-trip efficiency | 96 % charge × 96 % discharge |
+| Starting SOC | 50 % |
+| Supply | 400 V three-phase, PF 0.893 |
+
+---
+
+## Standards followed
+
+- **PEP 8** — Python style (4-space indent, snake_case, ≤ 99-char lines, module docstrings)
+- **RFC 4180** — CSV format, written via the standard `csv` module
+- **RFC 8259** — JSON format, written via the standard `json` module
+- **UTF-8** — explicit encoding on every file read and write (with `utf-8-sig` for BOM-bearing sources)
+
+## Licence / cost
+
+All tools used are free: Python (PSF licence), Git, GitHub, VS Code. **Total cost: 0 SAR.**
