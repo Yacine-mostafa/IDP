@@ -283,23 +283,26 @@ Re-running produces byte-identical outputs.
 
 | Statistic | Value |
 |---|---|
-| **Mean (idle machine)** | **7.2 ms** |
+| **Mean (idle machine)** | **6.7 ms** |
 | **Standard deviation** | **± 0.2 ms** |
 | **Mean (loaded machine, load avg 16.5)** | **15.3 ± 3.6 ms** |
-| Median | 7.1 ms |
-| Minimum | 7.0 ms |
-| Maximum | 8.0 ms |
-| Spread (max − min) | 1.0 ms |
+| Median | 6.6 ms |
+| Minimum | 6.6 ms |
+| Maximum | 7.4 ms |
+| Spread (max − min) | 0.8 ms |
 | Requirement | < 10 000 ms |
 | **Result** | **PASS under every condition tested — between 654× and 1,385× faster than required** |
 
-**Measurement conditions: otherwise idle machine**, one untimed warm-up trial discarded.
+**Frozen final run — 11 December 2026, 22:19, system load average 2.83 on 8 cores**, one
+untimed warm-up trial discarded. This is the run shown in the submitted Terminal screenshot,
+and the files in `outputs/` are from exactly this execution. Nothing was run afterwards.
 Stating the condition matters, because the mean and standard deviation are sensitive to
 what else the operating system is doing. This was measured directly rather than assumed:
 
 | Run | Machine condition | Mean ± SD | Min | Max |
 |---|---|---|---|---|
-| **Reported run** | **idle** | **7.2 ± 0.2 ms** | **7.0** | 8.0 |
+| **FROZEN FINAL RUN** | **idle (load avg 2.83)** | **6.7 ± 0.2 ms** | **6.6** | 7.4 |
+| earlier | idle | 7.2 ± 0.2 ms | 7.0 | 8.0 |
 | A | busy (concurrent `git clone`) | 12.3 ± 9.9 ms | 7.2 | 55.4 |
 | B | busy (load avg ≈ 13 on 8 cores) | 9.1 ± 3.1 ms | 7.3 | 17.8 |
 | C | busy (load avg ≈ 13 on 8 cores) | 8.4 ± 2.0 ms | 7.1 | 15.8 |
