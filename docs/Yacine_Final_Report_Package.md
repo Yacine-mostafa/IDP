@@ -27,7 +27,13 @@ there — check that is the spelling you want used.*
 3. **Verification & benchmarking** (`03_benchmark.py`) — built the automated constraint-checking suite (7 checks) and the 30-trial execution-time benchmark.
 4. **Tariff correction & data contract** — identified and corrected two errors in the team's original tariff assumptions, and defined the CSV/JSON interface that the dashboard consumes.
 
-**Share of total project work: [CONFIRM — suggest ~33%]**
+**Share of total project work: approximately 33 % [CONFIRM]**
+
+*Basis: one of three equal workstreams. Assignment 2 records the division as Mohanad
+(EE — power flow, voltage stability, safety, integration), Yacine (SE — dataset pipeline,
+PV thermal modelling, deterministic optimiser) and Ridha (SE — dashboard, web UI, BOM and
+market analysis). Agree the final figure with your teammates so all three submissions state
+the same split.*
 
 ---
 
@@ -257,9 +263,10 @@ Rule-Based on peak.
 | CPU | Apple M2, 8 cores (4 performance + 4 efficiency), arm64 |
 | RAM | 8 GB |
 | OS | macOS 27.2.1 (build 26B131) |
-| Python | 3.9.6 (`/usr/bin/python3`, system interpreter) |
+| Python | 3.9.6, invoked as `/usr/bin/python3`, which resolves through the active developer directory to `/Applications/Xcode.app/Contents/Developer/usr/bin/python3` |
 | Git | 2.54.0 (Apple Git-157) |
-| Editor | Visual Studio Code **[CONFIRM version]** |
+| Editor | Cursor 3.33.23 (VS Code-based) |
+| Code authoring | Claude Code in the Claude desktop app (see §14) |
 | Timing method | `time.perf_counter()`, monotonic high-resolution clock |
 
 ### Reproducible procedure
@@ -385,7 +392,8 @@ centre, and it will not suffer dependency rot.
 | Python | **3.9.6** | All scripts |
 | Git | **2.54.0** (Apple Git-157) | Version control |
 | macOS | **27.2.1** (26B131) | Operating system |
-| Visual Studio Code | **[CONFIRM]** | Editor |
+| Cursor | **3.33.23** | Editor (VS Code-based) |
+| Xcode command-line tools | **27.2** | Supplies the active `python3` toolchain |
 | GitHub | — | Repository hosting |
 
 **Python modules used — standard library only:** `csv`, `os`, `time`, `json`, `statistics`,
@@ -520,7 +528,8 @@ rework from Mohanad or Ridha.
 | Python 3.9.6 | PSF Licence (free, open source) | 0.00 SAR |
 | Git 2.54.0 | GPLv2 (free, open source) | 0.00 SAR |
 | GitHub (public repository) | Free tier | 0.00 SAR |
-| Visual Studio Code | MIT Licence (free) | 0.00 SAR |
+| Cursor | Free tier | 0.00 SAR |
+| Xcode command-line tools | Free with macOS | 0.00 SAR |
 | PVGIS data | European Commission, free public access | 0.00 SAR |
 | UCI dataset | UCI ML Repository, free for research | 0.00 SAR |
 
