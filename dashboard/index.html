@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Digital Twin Smart Microgrid EMS — Riyadh Industrial Case Study (Team 17)</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f766e'/%3E%3Cpath d='M18 4 L8 18 h6 l-2 10 l10 -14 h-6 z' fill='%235eead4'/%3E%3C/svg%3E" />
 
   <!-- Google Fonts: Inter & JetBrains Mono for technical metrics -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -98,6 +99,14 @@
       animation: pulse-ring 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
     }
   </style>
+  <style>
+    /* 390 px phone: nothing may push the page wider than the viewport. */
+    @media (max-width: 767px) {
+      html, body { overflow-x: hidden; max-width: 100vw; }
+      #kpi-grid .font-mono { overflow-wrap: anywhere; }
+      #kpi-grid .text-2xl { font-size: 1.15rem; line-height: 1.5rem; }
+    }
+  </style>
 </head>
 
 <body class="min-h-screen flex flex-col antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
@@ -168,10 +177,10 @@
     <!-- =================================================================== -->
     <!-- TAB 1: LIVE DIGITAL TWIN & AI EMS DASHBOARD                         -->
     <!-- =================================================================== -->
-    <section id="tab-dashboard" class="space-y-6">
+    <section id="tab-dashboard" class="flex flex-col gap-6">
 
-      <!-- Control Panel Card -->
-      <div class="glass-card rounded-2xl p-5">
+      <!-- Control Panel Card (drops below the KPI row on narrow screens) -->
+      <div class="order-2 md:order-1 glass-card rounded-2xl p-5">
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-5 pb-4 border-b border-slate-800">
           <div>
             <h2 class="text-sm font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-2">
@@ -200,6 +209,14 @@
               </svg>
               Export 24h CSV
             </button>
+            <button onclick="resetToVerified()" id="btn-reset"
+              class="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 transition">
+              Reset to Verified Defaults
+            </button>
+            <div id="run-mode-badge"
+              class="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/40">
+              Verified Frozen Python Outputs
+            </div>
           </div>
         </div>
 
@@ -264,8 +281,9 @@
         </div>
       </div>
 
-      <!-- 5 Success Criteria KPI Verification Cards -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      <!-- Success Criteria KPI Verification Cards -->
+      <!-- order-1 on narrow screens keeps these above the control sliders (5-second read test) -->
+      <div id="kpi-grid" class="order-1 md:order-2 grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3 sm:gap-4">
         <!-- KPI 1: Peak Shaving -->
         <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
           <div class="flex items-center justify-between gap-2">
@@ -295,6 +313,23 @@
           <div class="text-[11px] text-slate-500 border-t border-slate-800 pt-2 flex justify-between">
             <span>Target:</span>
             <span class="font-mono text-emerald-400 font-semibold">&ge; 5.0%</span>
+          </div>
+        </div>
+
+        <!-- KPI: Breaker Band & Safety Margin -->
+        <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wide">Breaker Band &amp; Safety Margin</span>
+            <span id="badge-breaker" class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase">PASS</span>
+          </div>
+          <div class="my-2.5">
+            <div id="kpi-breaker" class="text-2xl font-extrabold font-mono text-emerald-400">0.0 A</div>
+            <div id="kpi-breaker-sub" class="text-[11px] text-slate-400 mt-0.5">at 400 V, PF 0.893</div>
+            <div id="kpi-breaker-margin" class="text-[10px] text-slate-500 mt-1 font-mono">margin &ndash;</div>
+          </div>
+          <div class="text-[11px] text-slate-500 border-t border-slate-800 pt-2 flex justify-between">
+            <span>Band limit:</span>
+            <span id="kpi-breaker-limit" class="font-mono text-cyan-400 font-semibold">&le; 199 A</span>
           </div>
         </div>
 
@@ -333,12 +368,13 @@
         <!-- KPI 5: AI Analysis Speed -->
         <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wide">AI Analysis Speed</span>
+            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wide">Python Optimizer Benchmark</span>
             <span id="badge-speed" class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase">PASS</span>
           </div>
           <div class="my-2.5">
             <div id="kpi-speed" class="text-2xl font-extrabold font-mono text-white">0.0 ms</div>
-            <div id="kpi-speed-sub" class="text-[11px] text-slate-400 mt-0.5">Real-time advisory latency</div>
+            <div id="kpi-speed-sub" class="text-[11px] text-slate-400 mt-0.5">Python optimiser benchmark</div>
+            <div id="kpi-speed-browser" class="text-[10px] text-slate-500 mt-1 font-mono">Browser UI render: &ndash;</div>
           </div>
           <div class="text-[11px] text-slate-500 border-t border-slate-800 pt-2 flex justify-between">
             <span>Target:</span>
@@ -348,7 +384,7 @@
       </div>
 
       <!-- Main Charts + AI Advisory Grid -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="order-3 md:order-3 grid grid-cols-1 lg:grid-cols-3 gap-6">
 
         <!-- Left/Main 2 Columns: Charts -->
         <div class="lg:col-span-2 space-y-6">
@@ -435,8 +471,9 @@
                 <div id="stat-grid" class="font-mono font-bold text-rose-400 mt-0.5">0 kWh</div>
               </div>
               <div class="bg-slate-900/70 rounded-xl p-2.5 border border-slate-800">
-                <div class="text-slate-400 text-[11px]">Est. Annual Savings</div>
+                <div id="stat-annual-label" class="text-slate-400 text-[11px]">Annualised vs Rule-Based (S2 vs S1)</div>
                 <div id="stat-annual" class="font-mono font-bold text-cyan-400 mt-0.5">0 SAR</div>
+                <div id="stat-annual-alt" class="text-[10px] text-slate-500 mt-1 font-mono leading-tight"></div>
               </div>
             </div>
           </div>
@@ -459,7 +496,7 @@
           </p>
         </div>
         <div id="feasibility-tariff-badge" class="font-mono text-xs font-semibold px-3 py-1.5 rounded-xl bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 self-start sm:self-center">
-          Active Tariff: Industrial Flat + Peak Demand
+          Active Tariff: Flat Energy Rate (0.23 SAR/kWh) + Fixed Breaker-Band Charge
         </div>
       </div>
 
@@ -472,13 +509,16 @@
               <tr class="border-b border-slate-700/80 text-slate-400 text-[11px] uppercase tracking-wider">
                 <th class="py-3 px-3">Scenario / Concept</th>
                 <th class="py-3 px-3 text-right">Grid Energy (kWh)</th>
-                <th class="py-3 px-3 text-right">Peak Demand (kW)</th>
+                <th class="py-3 px-3 text-right">Peak Grid Import (kW)</th>
                 <th class="py-3 px-3 text-right">Peak Shaving</th>
                 <th class="py-3 px-3 text-right">Daily Bill (SAR)</th>
                 <th class="py-3 px-3 text-right">Cost Savings</th>
                 <th class="py-3 px-3 text-right">Min SOC</th>
                 <th class="py-3 px-3 text-right">Max &Delta;V</th>
-                <th class="py-3 px-3 text-right">Latency</th>
+                <th class="py-3 px-3 text-right">Breaker (A)</th>
+                <th class="py-3 px-3 text-right">SEC Band</th>
+                <th class="py-3 px-3 text-right">Margin</th>
+                <th class="py-3 px-3 text-right">Optimizer Benchmark</th>
               </tr>
             </thead>
             <tbody id="comparison-tbody" class="divide-y divide-slate-800/80 font-mono">
@@ -769,6 +809,148 @@
     // Latest simulation results cached for CSV export & tab sync
     let lastActiveResult = null;
     let lastAllResults = null;
+
+
+    // =========================================================================
+    // 1b. FROZEN VERIFIED PYTHON OUTPUTS
+    // -------------------------------------------------------------------------
+    // Transcribed VERBATIM from outputs/ (frozen run, 11 Dec 2026 22:19).
+    // This is the fallback used when the page is opened directly via file://.
+    // When served over http(s) the same files are fetched live - see loadFrozen().
+    // DO NOT round, re-derive or "tidy" any value here.
+    // =========================================================================
+    const FROZEN = {
+      meta: { run: '11 Dec 2026 22:19', python: '3.9.6', systemLoad: 2.83, source: 'embedded' },
+      benchmark: { trials: 30, meanMs: 6.7121, sdMs: 0.2470, minMs: 6.5743, maxMs: 7.3731, marginText: '1489.9x faster' },
+      electrical: { voltage: 400.0, powerFactor: 0.893, phases: 3 },
+      battery: { capacityKwh: 500.0, cRate: 0.5, etaCh: 0.96, etaDis: 0.96,
+                 roundTripPct: 92.16, socMin: 5.0, socMax: 95.0 },
+      pv: { capacityKwp: 150.0 },
+      breakerMargin: { amps: 196.4, limit: 199, marginAmps: 2.6, marginPct: 1.33 },
+      scenarios: {
+        baseline: {bill: 773.4244000000001, peak: 282.0, amps: 455.802844097073, band: Infinity, fixedMonth: 900.0, energy: 743.4244000000001, fixedDay: 30.0, importKwh: 3232.28},
+        rule:     {bill: 486.8904, peak: 203.91, amps: 329.58424801359627, band: Infinity, fixedMonth: 900.0, energy: 456.8904, fixedDay: 30.0, importKwh: 1986.4799999999998},
+        ai:       {bill: 462.90116666666665, peak: 121.48, amps: 196.35081383302278, band: 199, fixedMonth: 500.0, energy: 446.23449999999997, fixedDay: 16.666666666666668, importKwh: 1940.1499999999999}
+      },
+      comparisons: {
+        aiVsBaseline: { billPct: 40.15, peakPct: 56.92, sarDay: 310.52, sarYear: 113340 },
+        aiVsRule:     { billPct: 4.93, peakPct: 40.42, sarDay: 23.99, sarYear: 8756, peakKw: 82.43 }
+      },
+      totals: { loadKwh: 3232.28, solarKwh: 1119.4200000000003, gridKwh: 1940.1499999999999, curtailedKwh: 15.71 },
+      dispatch: {
+        hour:     ['00:00', '01:00', '02:00', '03:00', '04:00', '05:00', '06:00', '07:00', '08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00', '21:00', '22:00', '23:00'],
+        load:     [31.78, 20.73, 17.71, 17.31, 17.0, 17.2, 17.31, 21.49, 248.47, 282.0, 270.66, 274.27, 32.09, 251.01, 271.54, 268.18, 271.82, 198.58, 193.42, 203.91, 179.1, 49.8, 39.31, 37.59],
+        solar:    [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 6.25, 37.2, 76.12, 108.02, 130.31, 146.73, 150.0, 141.22, 123.83, 98.22, 65.97, 31.14, 4.41, 0.0, 0.0, 0.0, 0.0, 0.0],
+        battery:  [-89.7, -100.75, -43.92, 0.0, 0.0, 0.0, 0.0, 0.0, 50.87, 52.5, 18.87, 6.06, -117.91, -0.22, 26.23, 48.48, 84.37, 45.96, 67.53, 82.43, 57.62, 0.0, 0.0, 0.0],
+        soc:      [67.22, 86.57, 95.0, 95.0, 95.0, 95.0, 95.0, 95.0, 84.4, 73.47, 69.54, 68.27, 90.91, 90.96, 85.49, 75.39, 57.82, 48.24, 34.18, 17.0, 5.0, 5.0, 5.0, 5.0],
+        grid:     [121.48, 121.48, 61.63, 17.31, 17.0, 17.2, 11.06, 0.0, 121.48, 121.48, 121.48, 121.48, 0.0, 110.01, 121.48, 121.48, 121.48, 121.48, 121.48, 121.48, 121.48, 49.8, 39.31, 37.59],
+        ruleGrid: [31.78, 55.73, 52.71, 52.31, 52.0, 17.2, 11.06, 0.0, 172.35, 173.98, 140.35, 127.54, 0.0, 29.79, 67.71, 89.96, 125.85, 87.44, 189.01, 203.91, 179.1, 49.8, 39.31, 37.59],
+        baseGrid: [31.78, 20.73, 17.71, 17.31, 17.0, 17.2, 17.31, 21.49, 248.47, 282.0, 270.66, 274.27, 32.09, 251.01, 271.54, 268.18, 271.82, 198.58, 193.42, 203.91, 179.1, 49.8, 39.31, 37.59]
+      }
+    };
+
+    // Default (verified) configuration. While the controls sit on these values the
+    // dashboard displays the frozen Python outputs verbatim and performs NO JS recompute.
+    const VERIFIED_DEFAULTS = { pvCap: 150, battCap: 500, initSoc: 50, tariffType: 'industrial' };
+
+    function isVerifiedDefaults(p) {
+      return p.pvCap === VERIFIED_DEFAULTS.pvCap
+          && p.battCap === VERIFIED_DEFAULTS.battCap
+          && p.initSoc === VERIFIED_DEFAULTS.initSoc
+          && p.tariffType === VERIFIED_DEFAULTS.tariffType;
+    }
+
+    // When served over http(s), re-read the same files the Python run wrote, so the page
+    // is provably showing the repository's frozen outputs rather than a transcription.
+    async function loadFrozen() {
+      if (!location.protocol.startsWith('http')) return;        // file:// -> keep embedded copy
+      try {
+        const [sum, disp] = await Promise.all([
+          fetch('../outputs/results_summary.json').then(r => r.ok ? r.json() : Promise.reject(r.status)),
+          fetch('../outputs/hourly_dispatch_ai.csv').then(r => r.ok ? r.text() : Promise.reject(r.status))
+        ]);
+        const sc = sum.scenarios;
+        const map = { baseline: 'baseline', rule: 'rule_based', ai: 'ai_digital_twin' };
+        for (const [k, v] of Object.entries(map)) {
+          FROZEN.scenarios[k].bill      = sc[v].total_bill;
+          FROZEN.scenarios[k].peak      = sc[v].peak_grid_kw;
+          FROZEN.scenarios[k].amps      = sc[v].breaker_amps;
+          FROZEN.scenarios[k].fixedMonth= sc[v].fixed_sar_month;
+          FROZEN.scenarios[k].energy    = sc[v].energy_cost;
+          FROZEN.scenarios[k].fixedDay  = sc[v].demand_charge;
+          FROZEN.scenarios[k].importKwh = sc[v].grid_import_kwh;
+        }
+        FROZEN.breakerMargin = {
+          amps: sum.breaker_margin.ai_required_amps, limit: sum.breaker_margin.band_limit_amps,
+          marginAmps: sum.breaker_margin.margin_amps, marginPct: sum.breaker_margin.margin_pct
+        };
+        FROZEN.battery.roundTripPct = sum.battery.round_trip_efficiency_pct;
+        FROZEN.electrical.voltage    = sum.electrical.supply_voltage_v;
+        FROZEN.electrical.powerFactor= sum.electrical.power_factor;
+        const b = sum.comparison_ai_vs_baseline_S2_vs_S0, r = sum.comparison_ai_vs_rule_based_S2_vs_S1;
+        FROZEN.comparisons.aiVsBaseline = { billPct: b.bill_reduction_pct, peakPct: b.peak_reduction_pct,
+                                            sarDay: b.bill_saving_sar_day, sarYear: Math.round(b.bill_saving_sar_day * 365) };
+        FROZEN.comparisons.aiVsRule     = { billPct: r.bill_reduction_pct, peakPct: r.peak_reduction_pct,
+                                            sarDay: r.bill_saving_sar_day, sarYear: r.bill_saving_sar_year,
+                                            peakKw: r.peak_reduction_kw };
+        const lines = disp.trim().split(/\r?\n/).slice(1).map(l => l.split(','));
+        const col = i => lines.map(c => parseFloat(c[i]));
+        FROZEN.dispatch = { hour: lines.map(c => c[0]), load: col(1), solar: col(2),
+                            battery: col(3), soc: col(4), grid: col(5),
+                            ruleGrid: col(7), baseGrid: col(8) };
+        FROZEN.totals.gridKwh = sc.ai_digital_twin.grid_import_kwh;
+        FROZEN.totals.solarKwh = FROZEN.dispatch.solar.reduce((a, c) => a + c, 0);
+        FROZEN.totals.loadKwh  = FROZEN.dispatch.load.reduce((a, c) => a + c, 0);
+        FROZEN.meta.source = 'fetched';
+      } catch (e) {
+        console.info('Frozen outputs not fetchable (' + e + ') - using the embedded verbatim copy.');
+      }
+      try {
+        const bm = await fetch('../outputs/benchmark_30_trials.csv').then(r => r.ok ? r.text() : Promise.reject(r.status));
+        const get = k => { const m = bm.match(new RegExp('^' + k + ',([0-9.]+)', 'm')); return m ? parseFloat(m[1]) : null; };
+        const mean = get('Mean'), sd = get('Standard_Deviation'),
+              lo = get('Minimum'), hi = get('Maximum'), n = get('Trials');
+        if (mean) FROZEN.benchmark = { trials: n, meanMs: mean, sdMs: sd, minMs: lo, maxMs: hi,
+                                       marginText: FROZEN.benchmark.marginText };
+      } catch (e) { /* embedded benchmark stands */ }
+    }
+
+    // Build a result object in the shape the renderers expect, straight from FROZEN.
+    function frozenResult(which) {
+      const f = FROZEN.scenarios[which], d = FROZEN.dispatch;
+      const gridSeries = which === 'ai' ? d.grid : which === 'rule' ? d.ruleGrid : d.baseGrid;
+      const useBatt = which === 'ai';
+      const solarSeries = which === 'baseline' ? d.load.map(() => 0) : d.solar;
+      const battSeries  = useBatt ? d.battery : d.load.map(() => 0);
+
+      // Same bus-voltage model the simulator uses, applied to the frozen dispatch.
+      const voltage = [];
+      let maxVoltDevPct = 0, minV = 2.0, maxV = 0.0;
+      for (let t = 0; t < gridSeries.length; t++) {
+        const v = 1.0 - (0.00022 * gridSeries[t]) + (0.00014 * solarSeries[t]) + (0.00008 * battSeries[t]);
+        const vc = +Math.max(0.82, Math.min(1.18, v)).toFixed(4);
+        voltage.push(vc);
+        if (vc < minV) minV = vc;
+        if (vc > maxV) maxV = vc;
+        const dev = Math.abs(vc - 1.0) * 100;
+        if (dev > maxVoltDevPct) maxVoltDevPct = dev;
+      }
+
+      return {
+        strategy: which, load: d.load, solar: solarSeries,
+        battPower: battSeries,
+        soc: useBatt ? d.soc : d.load.map(() => FROZEN.battery.socMin),
+        voltage,
+        grid: gridSeries, dailyBill: f.bill, energyCost: f.energy, demandCharge: f.fixedDay,
+        peakGrid: f.peak, totalLoadKWh: FROZEN.totals.loadKwh,
+        totalSolarKWh: which === 'baseline' ? 0 : FROZEN.totals.solarKwh,
+        totalGridKWh: f.importKwh,
+        minSocReached: useBatt ? Math.min.apply(null, d.soc) : FROZEN.battery.socMin,
+        execMs: FROZEN.benchmark.meanMs,
+        minV, maxV, maxVoltDevPct,
+        frozen: true
+      };
+    }
 
     // =========================================================================
     // 2. SEC TARIFF CALCULATOR
@@ -1071,6 +1253,45 @@
       }
     }
 
+    // Switches the page between showing the frozen Python results verbatim and showing
+    // in-browser sensitivity estimates, and says plainly which is on screen.
+    function setRunMode(verified, browserMs) {
+      const el = document.getElementById('run-mode-badge');
+      if (!el) return;
+      if (verified) {
+        el.textContent = FROZEN.meta.source === 'fetched'
+          ? 'Verified Frozen Python Outputs (loaded from outputs/)'
+          : 'Verified Frozen Python Outputs';
+        el.className = 'inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold font-mono '
+                     + 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/40';
+      } else {
+        el.textContent = 'Interactive Sensitivity Mode (Browser Estimate)';
+        el.className = 'inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold font-mono '
+                     + 'bg-amber-500/15 text-amber-300 border border-amber-500/40';
+      }
+      const rb = document.getElementById('btn-reset');
+      if (rb) rb.classList.toggle('hidden', verified);
+    }
+
+    function resetToVerified() {
+      document.getElementById('slider-pv').value   = VERIFIED_DEFAULTS.pvCap;
+      document.getElementById('slider-batt').value = VERIFIED_DEFAULTS.battCap;
+      document.getElementById('slider-soc').value  = VERIFIED_DEFAULTS.initSoc;
+      document.getElementById('select-tariff').value = VERIFIED_DEFAULTS.tariffType;
+      updateSimulation();
+    }
+
+    // Derive the actual battery-discharge window from the dispatch series rather than
+    // hard-coding a clock window that may not match what the optimiser chose.
+    function peakWindowLabel(res) {
+      const hrs = [];
+      (res.battPower || []).forEach((p, t) => { if (p > 0.5) hrs.push(t); });
+      if (!hrs.length) return 'no discharge scheduled';
+      const lo = Math.min.apply(null, hrs), hi = Math.max.apply(null, hrs);
+      const pad = n => String(n).padStart(2, '0') + ':00';
+      return lo === hi ? pad(lo) : `${pad(lo)}\u2013${pad(hi)}`;
+    }
+
     function updateSimulation() {
       const params = getParams();
 
@@ -1079,27 +1300,39 @@
       document.getElementById('val-batt').textContent = `${params.battCap} kWh`;
       document.getElementById('val-soc').textContent = `${params.initSoc}%`;
 
-      // Run all 3 scenarios so KPIs and Tab 2 are always synchronized
-      const resBase = simulateScenario('baseline', params);
-      const resRule = simulateScenario('rule', params);
-      const resAI = simulateScenario('ai', params);
+      // VERIFIED MODE: while the controls are on the adopted configuration, display the
+      // frozen Python outputs verbatim. No JavaScript recomputation takes place.
+      // SENSITIVITY MODE: once a control is moved, the in-browser simulator takes over and
+      // the results are clearly labelled as a browser estimate.
+      const verified = isVerifiedDefaults(params);
+      const browserT0 = performance.now();
+      const resBase = verified ? frozenResult('baseline') : simulateScenario('baseline', params);
+      const resRule = verified ? frozenResult('rule')     : simulateScenario('rule', params);
+      const resAI   = verified ? frozenResult('ai')       : simulateScenario('ai', params);
+      const browserRenderMs = performance.now() - browserT0;
+      setRunMode(verified, browserRenderMs);
 
       lastAllResults = { baseline: resBase, rule: resRule, ai: resAI };
       const active = lastAllResults[params.strategy];
       lastActiveResult = active;
 
-      // Compute relative savings vs Baseline
-      const peakShavingPct = ((resBase.peakGrid - active.peakGrid) / resBase.peakGrid) * 100;
-      const savingsPct = ((resBase.dailyBill - active.dailyBill) / resBase.dailyBill) * 100;
-      const dailySavedSAR = resBase.dailyBill - active.dailyBill;
+      // Savings vs Baseline (S2 vs S0). In verified mode these come straight from the
+      // frozen results_summary.json so the dashboard and the report cannot diverge.
+      const useFrozenCmp = verified && params.strategy === 'ai';
+      const peakShavingPct = useFrozenCmp ? FROZEN.comparisons.aiVsBaseline.peakPct
+                                          : ((resBase.peakGrid - active.peakGrid) / resBase.peakGrid) * 100;
+      const savingsPct     = useFrozenCmp ? FROZEN.comparisons.aiVsBaseline.billPct
+                                          : ((resBase.dailyBill - active.dailyBill) / resBase.dailyBill) * 100;
+      const dailySavedSAR  = useFrozenCmp ? FROZEN.comparisons.aiVsBaseline.sarDay
+                                          : resBase.dailyBill - active.dailyBill;
 
       // Update 5 KPI Cards
-      document.getElementById('kpi-peak').textContent = `${peakShavingPct.toFixed(1)}%`;
-      document.getElementById('kpi-peak-sub').textContent = `Peak: ${active.peakGrid.toFixed(1)} kW vs ${resBase.peakGrid.toFixed(0)} kW base`;
+      document.getElementById('kpi-peak').textContent = `${peakShavingPct.toFixed(2)}%`;
+      document.getElementById('kpi-peak-sub').textContent = `Peak: ${active.peakGrid.toFixed(2)} kW vs ${resBase.peakGrid.toFixed(2)} kW base`;
       setBadge('badge-peak', peakShavingPct >= 5.0);
 
-      document.getElementById('kpi-savings').textContent = `${savingsPct.toFixed(1)}%`;
-      document.getElementById('kpi-savings-sub').textContent = `${dailySavedSAR.toFixed(1)} SAR/day saved (${active.dailyBill.toFixed(0)} SAR bill)`;
+      document.getElementById('kpi-savings').textContent = `${savingsPct.toFixed(2)}%`;
+      document.getElementById('kpi-savings-sub').textContent = `${dailySavedSAR.toFixed(2)} SAR/day saved (${active.dailyBill.toFixed(2)} SAR bill)`;
       setBadge('badge-savings', savingsPct >= 5.0);
 
       document.getElementById('kpi-voltage').textContent = `±${active.maxVoltDevPct.toFixed(1)}%`;
@@ -1112,15 +1345,55 @@
         : 'Comfortable reserve above 5% floor';
       setBadge('badge-soc', active.minSocReached >= 5.0);
 
-      document.getElementById('kpi-speed').textContent = `${active.execMs.toFixed(2)} ms`;
-      setBadge('badge-speed', active.execMs < 10000);
+      // Breaker band & safety margin (operational-safety requirement)
+      const bk = FROZEN.breakerMargin;
+      const amps = verified && params.strategy === 'ai'
+        ? bk.amps
+        : (active.peakGrid * 1000) / (Math.sqrt(3) * FROZEN.electrical.voltage * FROZEN.electrical.powerFactor);
+      const bandInfo = fixedChargeSarMonth(active.peakGrid);
+      const marginA = bandInfo.band === Infinity ? null : bandInfo.band - amps;
+      document.getElementById('kpi-breaker').textContent = `${amps.toFixed(1)} A`;
+      document.getElementById('kpi-breaker-sub').textContent =
+        `at ${FROZEN.electrical.voltage} V, PF ${FROZEN.electrical.powerFactor} \u2014 ${bandInfo.sarMonth} SAR/month`;
+      document.getElementById('kpi-breaker-limit').textContent =
+        bandInfo.band === Infinity ? '300+ A band' : `\u2264 ${bandInfo.band} A`;
+      // In verified mode quote the margin exactly as Python computed it (from the
+      // unrounded current), rather than re-deriving it from the rounded display value.
+      const marginPct = (verified && params.strategy === 'ai')
+        ? bk.marginPct
+        : (marginA === null ? null : marginA / bandInfo.band * 100);
+      document.getElementById('kpi-breaker-margin').textContent = marginA === null
+        ? 'top band \u2014 no margin to a lower band'
+        : `margin ${(verified && params.strategy === 'ai' ? bk.marginAmps : marginA).toFixed(1)} A (${marginPct.toFixed(2)}%)`;
+      setBadge('badge-breaker', marginA === null ? false : marginA > 0);
+
+      // Python optimiser benchmark (authoritative, from outputs/benchmark_30_trials.csv).
+      // This is NOT the browser's render time - that is shown separately below it.
+      const bm = FROZEN.benchmark;
+      document.getElementById('kpi-speed').textContent =
+        `${bm.meanMs.toFixed(1)} \u00B1 ${bm.sdMs.toFixed(1)} ms`;
+      document.getElementById('kpi-speed-sub').textContent =
+        `Python optimiser, n=${bm.trials} (min ${bm.minMs.toFixed(1)} / max ${bm.maxMs.toFixed(1)} ms)`;
+      const brEl = document.getElementById('kpi-speed-browser');
+      if (brEl) brEl.textContent = `Browser UI render: ${browserRenderMs.toFixed(2)} ms`;
+      setBadge('badge-speed', bm.meanMs < 10000);
 
       // Update Operational Telemetry
-      document.getElementById('chart-a-bill').textContent = `Daily Bill: ${active.dailyBill.toFixed(1)} SAR`;
-      document.getElementById('stat-load').textContent = `${active.totalLoadKWh.toFixed(0)} kWh`;
+      document.getElementById('chart-a-bill').textContent = `Daily Bill: ${active.dailyBill.toFixed(2)} SAR`;
+      document.getElementById('stat-load').textContent = `${active.totalLoadKWh.toFixed(1)} kWh`;
       document.getElementById('stat-solar').textContent = `${active.totalSolarKWh.toFixed(0)} kWh`;
-      document.getElementById('stat-grid').textContent = `${active.totalGridKWh.toFixed(0)} kWh`;
-      document.getElementById('stat-annual').textContent = `${(dailySavedSAR * 365).toLocaleString('en-US', { maximumFractionDigits: 0 })} SAR`;
+      document.getElementById('stat-grid').textContent = `${active.totalGridKWh.toFixed(1)} kWh`;
+      // Two different annualised figures exist; label both so neither can be misread.
+      const annualVsRule = useFrozenCmp ? FROZEN.comparisons.aiVsRule.sarYear : null;
+      const annualVsBase = Math.round(dailySavedSAR * 365);
+      document.getElementById('stat-annual').textContent =
+        annualVsRule !== null ? `${annualVsRule.toLocaleString('en-US')} SAR` : `${annualVsBase.toLocaleString('en-US')} SAR`;
+      const annLbl = document.getElementById('stat-annual-label');
+      if (annLbl) annLbl.textContent = annualVsRule !== null
+        ? 'Annualised vs Rule-Based (S2 vs S1)' : 'Annualised vs active baseline';
+      const annAlt = document.getElementById('stat-annual-alt');
+      if (annAlt) annAlt.textContent = annualVsRule !== null
+        ? `${annualVsBase.toLocaleString('en-US')} SAR vs Grid-Only (S2 vs S0, summer weekday extrapolation)` : '';
 
       // Render Advisory Panel, Charts & Tab 2 Tables
       renderAdvisoryPanel(active, resBase, params, peakShavingPct, savingsPct);
@@ -1145,7 +1418,7 @@
       if (params.strategy === 'baseline') {
         cards.push({
           tone: 'rose',
-          title: 'Peak Demand Alert — Unmanaged Grid Draw',
+          title: 'Unmanaged Grid Draw Alert',
           body: `Facility draws ${active.peakGrid.toFixed(1)} kW peak from SEC grid without Solar PV or battery dispatch. Switch to Concept 1 (AI Digital Twin) to unlock automated peak shaving.`
         });
       } else {
@@ -1158,7 +1431,7 @@
 
         cards.push({
           tone: 'cyan',
-          title: `Peak Shaving Window (11:00–17:00)`,
+          title: `Peak Shaving Window (${peakWindowLabel(active)})`,
           body: `Dispatch Solar PV + Battery (peak discharge ${maxDis.toFixed(0)} kW at ${HOURS[disHour]}) to cap utility grid import at ${active.peakGrid.toFixed(1)} kW — achieving ${peakShavingPct.toFixed(1)}% peak reduction.`
         });
 
@@ -1387,11 +1660,32 @@
     // =========================================================================
     // 7. TAB 2: TECHNICAL FEASIBILITY & FORMAL REQUIREMENTS ENGINE
     // =========================================================================
+    // Breaker current, SEC band and margin for one scenario. For the AI scenario on the
+    // verified configuration these come from the frozen outputs rather than being re-derived.
+    function breakerInfo(res, params) {
+      const isFrozenAI = res.frozen === true && res.strategy === 'ai' && isVerifiedDefaults(params);
+      const amps = isFrozenAI
+        ? FROZEN.breakerMargin.amps
+        : (res.peakGrid * 1000) / (Math.sqrt(3) * FROZEN.electrical.voltage * FROZEN.electrical.powerFactor);
+      const info = fixedChargeSarMonth(res.peakGrid);
+      if (info.band === Infinity) {
+        return { amps, bandLabel: `300+ A \u2014 ${info.sarMonth} SAR/mo`, marginAmps: null, marginLabel: 'top band' };
+      }
+      const marginAmps = isFrozenAI ? FROZEN.breakerMargin.marginAmps : info.band - amps;
+      const marginPct  = isFrozenAI ? FROZEN.breakerMargin.marginPct  : (info.band - amps) / info.band * 100;
+      return {
+        amps,
+        bandLabel: `\u2264 ${info.band} A \u2014 ${info.sarMonth} SAR/mo`,
+        marginAmps,
+        marginLabel: `${marginAmps.toFixed(1)} A (${marginPct.toFixed(2)}%)`
+      };
+    }
+
     function renderFeasibilityTab(base, rule, ai, params) {
       document.getElementById('feasibility-tariff-badge').textContent =
         params.tariffType === 'industrial'
-          ? 'Active Tariff: SEC Industrial (0.23 SAR/kWh + Peak Charge)'
-          : 'Active Tariff: SEC Commercial Tiered (0.25 / 0.35 SAR/kWh)';
+          ? 'Active Tariff: SEC Industrial \u2014 Flat Energy Rate (0.23 SAR/kWh) + Fixed Breaker-Band Charge'
+          : 'Active Tariff: SEC Commercial \u2014 Monthly Consumption Tiers (0.25 / 0.35 SAR/kWh) + Fixed Breaker-Band Charge';
 
       const rows = [
         { name: 'Baseline (Utility Grid Only)', res: base, highlight: false },
@@ -1402,20 +1696,24 @@
       document.getElementById('comparison-tbody').innerHTML = rows.map(r => {
         const peakShave = ((base.peakGrid - r.res.peakGrid) / base.peakGrid) * 100;
         const costSave = ((base.dailyBill - r.res.dailyBill) / base.dailyBill) * 100;
+        const bk = breakerInfo(r.res, params);
         const rowClass = r.highlight
           ? 'bg-cyan-500/10 text-white font-semibold'
           : 'text-slate-300';
         return `
           <tr class="${rowClass}">
             <td class="py-3 px-3 font-sans">${r.name}</td>
-            <td class="py-3 px-3 text-right">${r.res.totalGridKWh.toFixed(0)}</td>
-            <td class="py-3 px-3 text-right">${r.res.peakGrid.toFixed(1)}</td>
-            <td class="py-3 px-3 text-right ${peakShave >= 5 ? 'text-emerald-400' : 'text-slate-400'}">${peakShave.toFixed(1)}%</td>
-            <td class="py-3 px-3 text-right">${r.res.dailyBill.toFixed(1)}</td>
-            <td class="py-3 px-3 text-right ${costSave >= 5 ? 'text-emerald-400' : 'text-slate-400'}">${costSave.toFixed(1)}%</td>
+            <td class="py-3 px-3 text-right">${r.res.totalGridKWh.toFixed(1)}</td>
+            <td class="py-3 px-3 text-right">${r.res.peakGrid.toFixed(2)}</td>
+            <td class="py-3 px-3 text-right ${peakShave >= 5 ? 'text-emerald-400' : 'text-slate-400'}">${peakShave.toFixed(2)}%</td>
+            <td class="py-3 px-3 text-right">${r.res.dailyBill.toFixed(2)}</td>
+            <td class="py-3 px-3 text-right ${costSave >= 5 ? 'text-emerald-400' : 'text-slate-400'}">${costSave.toFixed(2)}%</td>
             <td class="py-3 px-3 text-right text-amber-400">${r.res.minSocReached.toFixed(1)}%</td>
             <td class="py-3 px-3 text-right text-cyan-400">±${r.res.maxVoltDevPct.toFixed(1)}%</td>
-            <td class="py-3 px-3 text-right">${r.res.execMs.toFixed(2)} ms</td>
+            <td class="py-3 px-3 text-right">${bk.amps.toFixed(1)}</td>
+            <td class="py-3 px-3 text-right">${bk.bandLabel}</td>
+            <td class="py-3 px-3 text-right ${bk.marginAmps === null ? 'text-slate-500' : 'text-emerald-400'}">${bk.marginLabel}</td>
+            <td class="py-3 px-3 text-right">${r.highlight ? `${FROZEN.benchmark.meanMs.toFixed(1)} \u00B1 ${FROZEN.benchmark.sdMs.toFixed(1)} ms` : '\u2014'}</td>
           </tr>
         `;
       }).join('');
@@ -1702,6 +2000,8 @@
 
     // Initialize application on window load
     window.onload = function () {
+      // Pull the frozen outputs from outputs/ when served over http, then render.
+      loadFrozen().then(() => { try { updateSimulation(); } catch (e) { console.error(e); } });
       try {
         updateSimulation();
         renderMatrix();

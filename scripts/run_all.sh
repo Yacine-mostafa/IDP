@@ -4,7 +4,13 @@ cd "$(dirname "$0")/.." || exit 1
 echo "=============================================================="
 echo " Digital Twin Smart Microgrid EMS - Team 17"
 echo " Full pipeline verification run"
-echo " $(date '+%Y-%m-%d %H:%M')  |  $(python3 --version 2>&1)  |  $(uname -m) macOS"
+case "$(uname -s)" in
+  Darwin) OSNAME="macOS" ;;
+  Linux)  OSNAME="Linux" ;;
+  CYGWIN*|MINGW*|MSYS*) OSNAME="Windows" ;;
+  *)      OSNAME="$(uname -s)" ;;
+esac
+echo " $(date '+%Y-%m-%d %H:%M')  |  $(python3 --version 2>&1)  |  $(uname -m) $OSNAME"
 echo "=============================================================="
 python3 scripts/01_build_dataset.py > /tmp/_s1.log 2>&1 \
   && echo "[1/3] Build dataset .... OK   24 hourly rows (+1 header); dashboard arrays verified" \

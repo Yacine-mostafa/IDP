@@ -12,16 +12,33 @@ controller on both electricity cost and peak demand.
 
 ## Headline result (SEC Industrial tariff · 150 kWp PV · 500 kWh BESS)
 
-| Scenario | Bill SAR/day | Peak kW | Breaker | SEC fixed band |
+| Scenario | Bill SAR/day | Peak kW | Breaker current | SEC fixed band |
 |---|---|---|---|---|
-| S0 — Grid only (no PV, no battery) | 773.42 | 282.0 | 456 A | 300+ A → 900 SAR/mo |
-| S1 — Rule-Based controller | 486.89 | 203.9 | 330 A | 300+ A → 900 SAR/mo |
-| **S2 — AI Digital Twin** | **462.90** | **121.5** | **196 A** | **100–199 A → 500 SAR/mo** |
+| S0 — Grid only (no PV, no battery) | 773.42 | 282.00 | 455.8 A | 300+ A → 900 SAR/mo |
+| S1 — Rule-Based controller | 486.89 | 203.91 | 329.6 A | 300+ A → 900 SAR/mo |
+| **S2 — AI Digital Twin** | **462.90** | **121.48** | **196.4 A** | **100–199 A → 500 SAR/mo** |
 
-- **AI vs Rule-Based:** −23.99 SAR/day (**−4.9 %**), −82.4 kW peak (**−40.4 %**) ≈ **8,756 SAR/year**
-- **AI vs Grid-only:** bill **−40.1 %**, peak **−56.9 %**
-- **Execution time:** **7.2 ± 0.2 ms** (n = 30) against a < 10 s requirement — ~1,385× faster
-- All constraint checks PASS; results are bit-identical across all 30 trials (deterministic)
+- **AI vs Rule-Based (S2 vs S1):** −23.99 SAR/day (**−4.93 %**), −82.43 kW peak (**−40.42 %**) ≈ **8,756 SAR/year**
+- **AI vs Grid-only (S2 vs S0):** −310.52 SAR/day (**−40.15 %**), peak **−56.92 %** ≈ **113,340 SAR/year**
+- **Breaker safety margin:** 196.4 A against the 199 A band limit — **2.6 A (1.33 %) margin**, PASS
+- **System parameters:** 400 V three-phase, PF 0.893, battery round-trip efficiency **92.16 %** (0.96 × 0.96)
+
+### Execution time
+
+**6.7 ± 0.2 ms** (n = 30, min 6.6 ms, max 7.4 ms), measured with `time.perf_counter()` on an
+otherwise idle machine (**system load average 2.83** on 8 cores) — roughly **1,490× inside**
+the < 10 s requirement. Figures taken verbatim from `outputs/benchmark_30_trials.csv`.
+
+**On determinism — stated precisely.** The *computed results* are deterministic: the bill,
+the peak demand and the full 24-hour dispatch schedule are identical on every run and on every
+machine. **Execution time is not** — it depends on the host CPU and on how loaded the machine
+is, and the same code has measured anywhere from 6.7 ms on an idle laptop to 15.3 ms on a
+heavily loaded one. Any quoted timing must therefore carry its measurement conditions.
+
+**Cross-version check.** Running on Python 3.12.3 (Linux) against Python 3.9.6 (macOS)
+produces a **byte-identical** `hourly_dispatch_ai.csv` and identical bill and peak figures.
+The only observed variation is up to **0.1 kWh** of floating-point rounding in the displayed
+grid-import total (1940.1 vs 1940.2 kWh), which does not affect any reported result.
 
 ---
 
