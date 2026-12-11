@@ -26,17 +26,19 @@
 
 ## 2. GitHub repository
 
-**Status: the repository is committed locally and ready to push. It has not been pushed yet — that needs Yacine's GitHub account.**
+**Live and public: https://github.com/Yacine-mostafa/IDP**
 
-Commands to publish (run in `/Users/yacineelkeikeli/Desktop/IDP`):
+Verified working for anyone: the repository was cloned fresh from GitHub into an empty
+directory and all three scripts were run from scratch with no setup step. All constraint
+checks passed on the clean clone.
 
 ```bash
-git branch -M main
-git remote add origin https://github.com/<USERNAME>/microgrid-ems-ai.git
-git push -u origin main
+git clone https://github.com/Yacine-mostafa/IDP.git
+cd IDP
+python3 scripts/01_build_dataset.py
+python3 scripts/02_simulate_ems.py
+python3 scripts/03_benchmark.py 30
 ```
-
-Create the empty **public** repo at github.com/new first, named `microgrid-ems-ai`.
 
 ### Folder structure
 See `README.md` in the repository — it contains the full folder tree, the key-functions table, run instructions, data-source table, design parameters, and standards followed.
@@ -44,11 +46,16 @@ See `README.md` in the repository — it contains the full folder tree, the key-
 ### requirements.txt
 Present, and states explicitly: **no third-party packages**. The project runs on the Python 3 standard library only.
 
-### Direct links to raw data (fill in after pushing)
-- `data/raw/pvgis_riyadh_SA3_2022_2023.csv`
-- `data/raw/pvgis_riyadh_SA3_2022_2023.json`
-- `data/raw/Steel_industry_data.csv`
-- `data/microgrid_24h_dataset.csv`
+### Direct links to raw data
+
+| File | Link |
+|---|---|
+| PVGIS irradiance (CSV) | https://github.com/Yacine-mostafa/IDP/blob/main/data/raw/pvgis_riyadh_SA3_2022_2023.csv |
+| PVGIS irradiance (JSON) | https://github.com/Yacine-mostafa/IDP/blob/main/data/raw/pvgis_riyadh_SA3_2022_2023.json |
+| UCI plant load | https://github.com/Yacine-mostafa/IDP/blob/main/data/raw/Steel_industry_data.csv |
+| Merged 24-hour dataset | https://github.com/Yacine-mostafa/IDP/blob/main/data/microgrid_24h_dataset.csv |
+| 30-trial benchmark | https://github.com/Yacine-mostafa/IDP/blob/main/outputs/benchmark_30_trials.csv |
+| Final results (JSON) | https://github.com/Yacine-mostafa/IDP/blob/main/outputs/results_summary.json |
 
 ### Terminal screenshot
 Run this one command and screenshot the whole window — it executes all three scripts in sequence:

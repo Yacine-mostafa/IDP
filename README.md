@@ -30,7 +30,7 @@ controller on both electricity cost and peak demand.
 No installation and no `pip install` required — Python 3 standard library only.
 
 ```bash
-git clone <this-repo-url>
+git clone https://github.com/Yacine-mostafa/IDP.git
 cd IDP
 
 python3 scripts/01_build_dataset.py     # merge the 3 sources -> data/microgrid_24h_dataset.csv
