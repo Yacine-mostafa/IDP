@@ -47,6 +47,11 @@ def main():
         rows.append({"Trial": i, "Execution_Time_ms": round(ms, 4),
                      "Total_Bill_SAR": round(bill, 2), "Peak_Grid_kW": round(peak, 2)})
 
+    try:
+        load1, load5, load15 = os.getloadavg()
+    except (OSError, AttributeError):
+        load1 = load5 = load15 = float("nan")
+
     mean = statistics.mean(times)
     sd   = statistics.stdev(times) if len(times) > 1 else 0.0
     med  = statistics.median(times)
@@ -68,6 +73,9 @@ def main():
         f.write("Minimum,%.4f,ms\n"              % lo)
         f.write("Maximum,%.4f,ms\n"              % hi)
         f.write("Requirement,10000,ms\n")
+        f.write("System_Load_Avg_1min,%.2f,-\n"  % load1)
+        f.write("System_Load_Avg_5min,%.2f,-\n"  % load5)
+        f.write("CPU_Cores,%d,count\n"           % (os.cpu_count() or 0))
         f.write("Margin_vs_Requirement,%.1fx faster,ratio\n" % (10000.0 / mean))
         f.write("Result,PASS,-\n")
 
@@ -86,6 +94,12 @@ def main():
     print("  Minimum   : %.2f ms" % lo)
     print("  Maximum   : %.2f ms" % hi)
     print("  Spread    : %.2f ms (max - min)" % (hi - lo))
+    print("\n  System load during test : %.2f (1-min avg, %d cores)"
+          % (load1, os.cpu_count() or 0))
+    if load1 > (os.cpu_count() or 1) * 0.7:
+        print("  NOTE: the machine was BUSY. The mean and SD are inflated by OS")
+        print("        scheduling, not by the algorithm. The MINIMUM (%.2f ms) is" % lo)
+        print("        the load-independent estimate of true compute time.")
     print("\n  Requirement : < 10 000 ms  ->  PASS, %.0fx faster than required"
           % (10000.0 / mean))
     print("\n  Determinism : %d distinct bill value(s), %d distinct peak value(s)"

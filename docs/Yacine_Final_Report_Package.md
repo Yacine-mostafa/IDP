@@ -271,8 +271,31 @@ Re-running produces byte-identical outputs.
 | Requirement | < 10 000 ms |
 | **Result** | **PASS — ~1,385× faster than required** |
 
+**Measurement conditions: otherwise idle machine**, one untimed warm-up trial discarded.
+Stating the condition matters, because the mean and standard deviation are sensitive to
+what else the operating system is doing. This was measured directly rather than assumed:
+
+| Run | Machine condition | Mean ± SD | Min | Max |
+|---|---|---|---|---|
+| **Reported run** | **idle** | **7.2 ± 0.2 ms** | **7.0** | 8.0 |
+| A | busy (concurrent `git clone`) | 12.3 ± 9.9 ms | 7.2 | 55.4 |
+| B | busy (load avg ≈ 13 on 8 cores) | 9.1 ± 3.1 ms | 7.3 | 17.8 |
+| C | busy (load avg ≈ 13 on 8 cores) | 8.4 ± 2.0 ms | 7.1 | 15.8 |
+| D | busy (load avg ≈ 13 on 8 cores) | 14.5 ± 6.3 ms | 7.5 | 30.5 |
+
+**The key observation: the minimum is stable at 7.0–7.5 ms in every run, regardless of
+load.** The minimum is therefore the best estimate of the algorithm's true compute time;
+the inflated means and standard deviations under load are operating-system scheduling
+delay, not algorithmic variation. Even in the worst run observed (max 55.4 ms on a heavily
+loaded machine) the result is still **180× inside** the 10-second requirement, so the
+requirement is met under any realistic condition.
+
+The benchmark script records the system load average into the CSV so the conditions of any
+future run are preserved alongside its timings.
+
 Determinism confirmed: all 30 trials produced **identical** bill and peak values
-(1 distinct value each). Raw data: `outputs/benchmark_30_trials.csv`.
+(1 distinct value each), in every run above. The *numbers* never change; only the time
+taken to compute them. Raw data: `outputs/benchmark_30_trials.csv`.
 
 ### Confirmed final numbers (from `results_summary.json`)
 
@@ -289,7 +312,7 @@ Determinism confirmed: all 30 trials produced **identical** bill and peak values
 
 ### Sources of error and uncertainty
 
-1. **OS scheduling jitter** — the ±0.2 ms spread in execution time is caused by macOS process scheduling and CPU frequency scaling on a shared system, not by the algorithm, which is fully deterministic. Mitigated by discarding one warm-up trial and reporting n = 30.
+1. **OS scheduling jitter — measured, not assumed.** The ±0.2 ms spread on an idle machine is caused by macOS process scheduling and CPU frequency scaling, not by the algorithm, which is fully deterministic. This was confirmed by deliberately re-running the benchmark on a loaded machine: the mean rose to 8.4–14.5 ms and one outlier trial reached 55.4 ms, **while the minimum stayed at 7.0–7.5 ms throughout and the computed results never changed at all**. Execution time is therefore a property of the test machine's current load as much as of the code, and any quoted mean must state the machine condition. The requirement is met with at least 180× margin even in the worst case observed.
 2. **Hourly time resolution** — the model resolves 1-hour steps. Sub-hourly load spikes shorter than an hour are averaged out, so the true instantaneous peak could exceed the modelled 121.5 kW. A real deployment would need 15-minute or 1-minute resolution for breaker sizing.
 3. **Perfect-forecast assumption** — the optimiser is given the exact 24-hour load and solar profile in advance. A real deployment uses forecasts with error, so field savings would be lower. This is the standard "perfect foresight" upper bound used in EMS literature.
 4. **Representative-day aggregation** — PV is the summer mean of 2022–2023 and load is the weekday mean across the year. A single representative day cannot capture seasonal extremes or atypical production days.
@@ -524,6 +547,10 @@ No YouTube, blog, Wikipedia, or AI-conversation sources were used.
 ---
 
 ## 16. Limitations and future work
+
+> Note on quoting the timing figure: always quote it with its condition — "7.2 ± 0.2 ms on an
+> otherwise idle machine (n = 30)". A reader who re-runs the benchmark on a busy laptop will
+> legitimately get a higher mean, and the report should already account for that.
 
 ### Two most important current limitations
 1. **Perfect-forecast assumption.** The optimiser receives the exact 24-hour load and solar profile in advance. A real deployment must work from forecasts, which carry error — so real-world savings would be lower than the figures reported here. This is an upper bound, and should be stated as such in the report.
