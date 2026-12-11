@@ -458,31 +458,45 @@ model are unchanged since Assignment 2.
 
 **Timeline basis.** Assignment 2 was the **Week 8 Stage Gate, submitted 2 December 2026**.
 Assignment 2's own plan places the dashboard build in "Weeks 9–12" and the defence in
-"Week 13". Weeks 9–12 are therefore the **implementation phase running from the Assignment 2
-submission to the final hand-over**, i.e. roughly **2–13 December 2026** — a compressed
-schedule, not four calendar weeks. The log below uses week numbers rather than invented
-calendar dates, because the course's week numbering and the submission dates do not line up
-cleanly and a wrong date is worse than no date.
+"Week 13". Weeks 9–12 are therefore the implementation phase running from the Assignment 2
+submission to final hand-over — approximately **2–13 December 2026**, a compressed schedule
+rather than four calendar weeks. Week numbers are used below in preference to calendar dates,
+because the course's week numbering and the actual submission dates do not align.
 
-| Week | Activity | Evidence / outcome |
+**Team coordination throughout was conducted remotely via WhatsApp.** No in-person meetings
+were held; the three workstreams (EE, dashboard, AI & data) coordinated asynchronously.
+
+| Week | Activity | Outcome |
 |---|---|---|
-| **9** | Assignment 2 (Week 8 Stage Gate) completed and submitted. CSV/JSON interface schemas frozen so the dashboard and the electrical verification could be built against a stable contract — this was the mitigation recorded in the Assignment 2 risk register. | ✅ `Team17_Assignment2_Analysis.pdf`, 2 Dec 2026 |
-| **10** | **[CONFIRM]** Implementation of the data pipeline and optimiser against the frozen schemas; coordination with Mohanad on the electrical verification inputs and with Ridha on the dashboard's data needs. | ❓ no dated artefact — confirm what you actually did |
-| **11** | **[CONFIRM]** End-to-end integration testing was the Week 11 commitment in the Assignment 2 risk register. | ❓ confirm whether this happened in Week 11 as planned, or slipped |
-| **12** | Final implementation and hand-over: completed `01_build_dataset.py` and `02_simulate_ems.py`; wrote `03_benchmark.py` and ran the 30-trial timing test; wrote `04_make_figures.py` and produced the three report figures; published the public GitHub repository with full documentation and verified it by cold-cloning it; found and corrected the tariff defect and placeholder data inside the dashboard's embedded simulation. | ✅ repository commits, 11 Dec 2026 |
+| **9** | Assignment 2 (Week 8 Stage Gate) completed and submitted. The CSV/JSON interface schemas — `microgrid_24h_dataset.csv`, `hourly_dispatch_ai.csv`, `results_summary.json` — were frozen, which was the mitigation recorded in the Assignment 2 risk register against optimiser/dashboard integration mismatch. | Assignment 2 submitted 2 Dec 2026. Interface contract fixed, allowing the three workstreams to proceed independently. |
+| **10** | Asynchronous coordination between workstreams over WhatsApp against the frozen interface. No implementation artefacts were produced in this period. | Specifications held; no code output. |
+| **11** | Asynchronous coordination continued. **The end-to-end integration test committed to in the Assignment 2 risk register for Week 11 did not take place in Week 11.** | Planned milestone missed — carried into Week 12. |
+| **12** | Full implementation and verification, consolidated into a single concentrated block. Completed `01_build_dataset.py` (three-source merge, NOCT thermal model, interval-END timestamp correction) and `02_simulate_ems.py` (battery model, three control strategies, SEC billing, three-stage optimiser). Wrote `03_benchmark.py` and ran the 30-trial timing test. Wrote `04_make_figures.py` and produced the three report figures. Published and cold-verified the public GitHub repository. **Performed the deferred integration test**, which immediately found that the dashboard's embedded simulation disagreed with the verified back-end results; corrected it. | All deliverables complete, 11 Dec 2026. Dashboard and back end now agree to within 0.12 SAR. |
 
 ### Delays and their causes
 
-**[CONFIRM — this is the part that needs your honest input.]** The verifiable record shows
-Assignment 2 on 2 December and the final implementation on 11 December, with no dated
-artefacts in between. If the middle of the period was slower than planned — other coursework,
-waiting on data, waiting on a teammate — say so and give the reason. A log that records a
-delay and explains it is normal engineering practice and reads as honest. A log that shows
-smooth continuous progress with no evidence behind it is the one that invites questions.
+**The implementation was concentrated into Week 12 rather than distributed across Weeks 10–12.**
+Weeks 10 and 11 produced coordination but no implementation output. The principal cause was
+competing coursework deadlines in the same period — an Operating Systems project report and a
+separate course assessment were both due in the same window.
 
-One delay is documented and real: the **dashboard tariff defect was not found until Week 12**,
-because the written tariff model in Assignment 2 was correct and it was assumed the
-dashboard's embedded simulation matched it. It did not. The lesson is recorded in §12.
+This is stated plainly because it is what the record shows: the Assignment 2 submission is
+dated 2 December, the repository's first commit is dated 11 December, and the repository is
+public. A log claiming steady progress across the intervening period would be contradicted by
+evidence anyone can inspect.
+
+**The one substantive consequence** was that the Week 11 integration test slipped to Week 12.
+That slip had a real cost: the dashboard's embedded simulation had been computing bills with a
+12 SAR/kW demand charge and a fictitious 12:00–18:00 peak window — neither of which exists in
+the SEC tariff — and was still running placeholder load and PV curves. Because Assignment 2's
+*written* tariff model was correct, it had been assumed the dashboard matched it. Had the
+integration test run in Week 11 as planned, the defect would have surfaced a week earlier and
+with far more margin before the deadline.
+
+**Mitigating factor:** the schema freeze in Week 9 meant that when integration finally ran, the
+data contract itself was sound. The defect was in the dashboard's internal calculation, not in
+the interface between the workstreams — so the fix was contained to one file and required no
+rework from Mohanad or Ridha.
 
 ## 12. Risk status
 
@@ -490,7 +504,9 @@ dashboard's embedded simulation matched it. It did not. The lesson is recorded i
 |---|---|---|---|
 | Execution time exceeds 10 s | **No** | Kept the design dependency-free and hand-coded; measured at 7.2 ms, ~1,385× inside budget | Choosing the standard library over heavyweight frameworks removed this risk entirely rather than managing it |
 | Tariff accuracy | **Yes — two real errors found** | Verified every rate against the official published SEC schedule; rewrote the billing model; reported the corrected, lower saving | Never carry an assumption into a financial model without checking it against the primary source. The error was found only because the number was checked, not because anything failed |
-| CSV compatibility with the dashboard | **No** | Published an explicit column/type/unit contract in advance (§5) and kept column names stable | Agreeing the interface before writing the consumer avoided rework on both sides |
+| CSV compatibility with the dashboard | **No — the interface itself held** | Published an explicit column/type/unit contract in advance (§5), frozen in Week 9, and kept the column names stable | Agreeing the interface before writing the consumer avoided rework on both sides. This is the one risk the team actively mitigated and it paid off — see the row below for the one it did not |
+| Integration mismatch between optimiser output and dashboard | **Yes — and it was found late** | The Week 11 integration test slipped to Week 12. When it ran, the dashboard's embedded simulation was found to be computing bills with a non-existent demand charge and a fictitious peak window, on placeholder data. Corrected in Week 12; the two now agree to within 0.12 SAR | **Freezing a data contract is not the same as verifying the consumer honours the model behind it.** The CSV columns matched perfectly — the *physics and tariff logic inside the dashboard* did not. A schema check would never have caught this; only running both and comparing the numbers did |
+| Schedule — implementation concentrated in the final week | **Yes** | Competing coursework in Weeks 10–11 meant implementation was consolidated into Week 12. All deliverables were completed, but with no schedule margin | The deferred integration test was the real cost, not the code itself. Verification work should be scheduled as early as the thing it verifies, because it is what finds the defects that nothing else will |
 | Source data not matching assumptions | **Yes** | PVGIS lacked a power column; UCI timestamps were interval-END. Both found by inspecting the files rather than trusting the expected schema | Always inspect the real file header and a few rows before writing the parser |
 
 ---
