@@ -1,40 +1,70 @@
-Mohanad — all your points are done. Final, frozen.
+Mohanad — all 12 points done. Commit `7d9692d`, pushed.
 
-**1. GitHub (public):** https://github.com/Yacine-mostafa/IDP
-
-Verified by cloning it fresh into an empty folder and running cold — works with no setup.
-
-**2. Frozen final run — 11 Dec 2026, 22:19, system load 2.83**
-
-The Terminal screenshot I'm sending matches the files in `outputs/` exactly. Nothing has been run since, and nothing will be.
-
-- Benchmark: **6.7 ± 0.2 ms** (n=30, min 6.6, max 7.4) — 1,490× inside the 10 s requirement
-- All **7/7** constraint checks PASS
-- S0 773.42 / S1 486.89 / S2 462.90 SAR/day — peaks 282.0 / 203.9 / 121.5 kW
-
-**3. Round-trip efficiency = 0.9216 (92.16 %)**
-
-0.96 charge × 0.96 discharge. Now written explicitly in `results_summary.json`, along with supply voltage (400 V), power factor (0.893), SOC limits, breaker margin, and both comparison sets kept separate.
-
-**4. Your other fixes — all done**
-
-- Output paths now print relative to the repo root
-- Row message now reads "24 hourly rows (+1 header)"
-- `01_build_dataset.py` re-reads the CSV it wrote and asserts the dashboard JS arrays match it exactly — fails loudly if they ever diverge
-- `.gitignore` clean, no `.DS_Store` or `__pycache__` tracked
-- README has the one command, Python 3.9.6, folder structure, expected S0/S1/S2 table, and all seven checks explained
-- Raw PVGIS and UCI files are in `data/raw/` — `run_all.sh` works from scratch
-
-**5. Ridha has the final files** — `docs/message_to_rida_final.md` with the frozen numbers and verified JS arrays. The corrected dashboard is in the repo at `dashboard/index.html`.
+**Golden rule respected:** `outputs/` and `data/` were not touched. Verified with
+`git status --porcelain outputs data` → empty. The 22:19 frozen numbers
+(6.7121 ± 0.2470 ms, n=30, load 2.83) are exactly as they were. Only the three
+permitted files changed.
 
 ---
 
-**Three corrections for the report:**
+**The five acceptance conditions — checked, not assumed**
 
-**a) The paths were never hardcoded.** The scripts resolve everything from `__file__`. What you saw was only the printed "Written ->" line showing where the file landed. There was no bug — I've made it print relative anyway, and proved it with a cold clone.
+**1. outputs/ and data/ unchanged** — PASS. Not one byte.
 
-**b) Breaker margin is 2.6 A / 1.33 %**, not 3 A / 1.5 %. Peak 121.48 kW → 196.4 A against the 199 A band limit. It's computed in the JSON now, so quote it from there.
+**2. Served over http, DevTools** — PASS.
+- 0 console errors, 0 404s (inline SVG favicon added; the missing resource was the favicon)
+- Default view shows: `773.42 / 486.89 / 462.90`, `282.00 / 203.91 / 121.48 kW`,
+  `196.4 A / 199 A (2.6 A, 1.33%)`, `8,756 SAR/year`, `6.7 ± 0.2 ms`
+- Checked with word-boundary regex, not substring: **none** of `121.8`, `462.8`,
+  `486.8`, `204.0`, "Peak Charge", "Peak Demand" appear anywhere, on any tab
 
-**c) The screenshot cannot match the files "to within 0.1 ms", and that is not an error.** `runtime_seconds` in the JSON is the single simulate-step timing; the benchmark is a separate 30-trial measurement. They are different numbers by design. The **bill and peak values match exactly** — those are deterministic and identical on any machine. Execution time is not, and never will be: it depends on machine load. That's why the figure is always quoted with its conditions.
+**3. Tabs, sliders, Reset** — PASS. All three tabs switch cleanly. Moving the
+battery slider to 650 kWh flips the badge to "Interactive Sensitivity Mode
+(Browser Estimate)" and the bill moves to 449.16; Reset restores 500 kWh,
+462.90 SAR and the "Verified Frozen Python Outputs" badge.
 
-**6. Email and signature:** [YACINE — fill in and confirm yourself]
+**4. Mobile 390×844** — PASS. `scrollWidth === 390`, zero horizontal overflow.
+All six KPI cards end at y=826 (viewport 844), so savings, peak and breaker are
+above the fold; the sliders start at y=850, below it.
+
+**5. README.md and run_all.sh** — PASS. Figures read verbatim from
+`benchmark_30_trials.csv`. `uname -s` now sets the OS name, so Linux prints
+"aarch64 Linux".
+
+---
+
+**The data-loading fix (your biggest point, and you were right)**
+
+The page now `fetch()`es `../outputs/results_summary.json`,
+`hourly_dispatch_ai.csv` and `benchmark_30_trials.csv` when served over http —
+confirmed in the Network tab, all three 200 OK, and the badge reads "loaded from
+outputs/". For `file://` there is a verbatim embedded copy. **I tested both
+paths; they give identical figures to the last decimal.**
+
+One subtlety worth knowing: the embedded copy stores full float precision
+(`1940.1499999999999`), not rounded values. My first attempt rounded to four
+decimals and the grid total then displayed as 1940.2 instead of 1940.1 — the
+exact 0.1 kWh discrepancy you flagged. It is now 1940.1 in both modes.
+
+---
+
+**Three corrections**
+
+**a)** Annualised vs Grid-Only is **113,340 SAR**, not 113,341.
+310.52 × 365 = 113,339.8. Both figures are now labelled by basis so neither can
+be misread.
+
+**b)** The benchmark column shows a value **only on the AI row**. The Python
+benchmark times the whole optimiser run, so printing it against the Baseline and
+Rule-Based rows would imply three separate measurements that do not exist.
+
+**c)** "Peak Demand (kW)" as a table heading and "Peak Demand Alert" were about
+the physical kW, not a tariff charge — so they were not wrong. I renamed them to
+"Peak Grid Import (kW)" and "Unmanaged Grid Draw Alert" anyway, because they are
+more precise and your check passes cleanly.
+
+**One thing that is not an error:** the console shows a Tailwind *warning*
+("cdn.tailwindcss.com should not be used in production"). It is a warning, not an
+error, and it is expected for any CDN-based page. Zero errors, as required.
+
+Ready for the clean screenshots whenever you are.
