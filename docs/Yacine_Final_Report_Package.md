@@ -9,10 +9,17 @@
 
 | Item | Value |
 |---|---|
-| Full name | **[CONFIRM — as registered at the university]** |
-| Student number | **[CONFIRM]** |
-| Signature image + date | **[CONFIRM — scan/photo on white background]** |
-| Role | AI & Data workstream: data pipeline, optimisation engine, benchmarking |
+| Full name | **Yacine Mostafa Elarbi Elkekli** |
+| Student number | **230504607** |
+| Discipline | SE (Software Engineering) |
+| Role | **Software & Data Lead** — Dataset Pipeline, PV Thermal Modelling & Deterministic Optimiser |
+| Institution | Istanbul Atlas University — EE / SE Interdisciplinary Design Project |
+| Instructor | Prof. Dr. Naim Mahmood Musleh Ajlouni |
+| Signature image + date | **[ONLY YOU CAN SUPPLY — scan/photo on white background]** |
+
+*Name, student number and role taken from the Team 17 Assignment 2 submission (2 Dec 2026),
+so they match what the course already has on file. Note the surname is spelled **Elkekli**
+there — check that is the spelling you want used.*
 
 **What I built myself (4 points):**
 1. **Data pipeline** (`01_build_dataset.py`) — merged three independent real sources (PVGIS satellite irradiance, UCI metered plant load, SEC tariff schedule) into one validated 24-hour dataset, including a PV temperature-derating model and a timestamp-alignment correction.
@@ -394,31 +401,30 @@ centre, and it will not suffer dependency rot.
 | **UTF-8** | Explicit `encoding="utf-8"` on every write; `utf-8-sig` on reads of BOM-bearing sources |
 | **IEC 61850 / IEEE 1547 (conceptual)** | SOC safety envelope and the no-export constraint follow standard DER operating practice |
 
-### Change log since Assignment 2 (Week 8)
+### Change log since Assignment 2 (Week 8, submitted 2 December 2026)
 
-**Several things changed, and two were corrections of real errors.** Nothing was changed
-cosmetically.
+**Important: far less changed than a first draft of this section claimed.** Assignment 2
+already contained the corrected SEC tariff model (0.23 SAR/kWh flat industrial, 0.25/0.35
+monthly consumption tiers, and the 350/500/700/900 SAR/month breaker-band fixed charge), the
+NOCT PV thermal model with the 72.1 °C midday cell temperature, the measured power factor of
+0.893, the 150 kWp / 500 kWh sizing, and the headline results (−4.9 % bill, −40.4 % peak,
+≈ 8,756 SAR/year, optimiser cap 121.48 kW). Those are **not** changes and must not be
+presented as such — the Assignment 2 PDF is on file and contradicts any claim that they are.
+
+What genuinely changed in Weeks 9–12:
 
 | # | Change | Reason |
 |---|---|---|
-| 1 | **PV model rewritten** — Assignment 2 used a hard-coded idealised bell curve; the final version computes PV output from the team's actual PVGIS-SARAH3 irradiance export using an NOCT cell-temperature model | The supplied PVGIS export contains **irradiance only, no power column**. Ignoring temperature would have overstated solar yield by ~17.9 % at midday (cell temp reaches 72.1 °C in Riyadh). |
-| 2 | **Demand charge removed and replaced** — Assignment 2 assumed a 12 SAR/kW/month peak demand charge. This **does not exist** in the SEC tariff. Replaced with the real *fixed tariff* (التعريفة الثابتة): a step function of breaker capacity in amperes (350/500/700/900 SAR/month) | Verified against the official published SEC tariff schedule. The original assumption was unsupported. |
-| 3 | **Commercial tariff corrected** — Assignment 2 treated 0.25/0.35 SAR/kWh as a 12:00–18:00 time-of-day peak. They are in fact **monthly consumption tiers** (≤ 6,000 kWh/month vs above) | Official schedule. Consequence: **the SEC tariff has no time-of-use component at all**, so no hourly price arbitrage is possible — a claim that had to be removed from the report. |
-| 4 | **Load data switched to real measurements** — hard-coded load array replaced with the UCI weekday mean, with an interval-END timestamp correction | Real data is defensible; the hard-coded array was not. The real plant peak (281.6 kW) happened to match the assumed 282 kW almost exactly (×1.0014). |
-| 5 | **Optimiser upgraded** — from a single binary search on peak cap, to a three-stage search (feasibility + 2-D economic search + dispatch) with a look-ahead charging term | The original greedily over-charged the battery, wasting round-trip efficiency under a flat tariff. The look-ahead fix is worth ~10 SAR/day. |
-| 6 | **Battery spec increased 400 → 500 kWh** | The fixed tariff is banded: 500 kWh holds the peak at 196 A (100–199 A band, 500 SAR/month) where 400 kWh holds only 212 A (200–299 A band, 700 SAR/month). Worth an extra ~7,300 SAR/year. Agreed with Mohanad. |
-| 7 | **Benchmark script added** (`03_benchmark.py`) | Assignment 2 reported a single timing. The final report requires a statistically meaningful 30-trial measurement. |
-| 8 | **Power factor measured, not assumed** — 0.893 derived from the UCI dataset's own lagging-PF column | Needed for breaker sizing; using a guessed value would have put the plant in the wrong tariff band. |
+| 1 | **Dashboard technology changed from the plan.** Assignment 2 specified a *Streamlit + Plotly* dashboard deployed to *Streamlit Community Cloud*. The delivered product is a **single self-contained HTML file using Chart.js 4.4.3 and Tailwind via CDN** — no Python web framework and no cloud deployment. | A single HTML file needs no server, no install and no hosting account; it opens by double-clicking and can be handed to an examiner on a USB stick. It also keeps the whole product dependency-free, consistent with the stdlib-only back end. |
+| 2 | **Execution-time measurement upgraded from a single reading to a statistical benchmark.** Assignment 2 quoted a single 7.4 ms run. The final report quotes **7.2 ± 0.2 ms over 30 consecutive trials** with min, max and median, plus a documented load-sensitivity study. | A single timing is not a measurement. The 30-trial benchmark also established that the optimiser is bit-for-bit deterministic, which the single reading could not show. |
+| 3 | **Two new scripts added:** `03_benchmark.py` (30-trial timing harness, records system load) and `04_make_figures.py` (publication figures as vector SVG). | Required by the final report: the repeatable timing test and the result charts. |
+| 4 | **Public GitHub repository created** with README, `requirements.txt`, folder-structure documentation, a key-functions table and all raw data. Verified by cloning it fresh into an empty directory and running every script cold. | Required deliverable, and it makes the work independently reproducible. |
+| 5 | **Corrected a tariff defect inside the dashboard's own simulation.** Although Assignment 2's *written* tariff model was correct, the dashboard's embedded JavaScript still computed bills with a 12 SAR/kW/month demand charge and a fictitious 12:00–18:00 commercial peak window, and used placeholder load and PV curves instead of the measured dataset. | The document and the running software disagreed. This was found by cross-checking the dashboard's output against `results_summary.json`. After the fix they agree to within 0.12 SAR. See `dashboard/CHANGES.md`. |
+| 6 | **Default battery in the dashboard set to 500 kWh** (was 400 kWh). | The 500 kWh figure was already the adopted specification in Assignment 2; the dashboard had not been updated to match. |
 
-**No libraries were added or removed** — the project has used the Python standard library
-only from the start, and still does.
-
-### Effect of the corrections on the headline numbers
-The tariff corrections **reduced** the claimed AI advantage from an earlier figure of 11.6 %
-to the correct **4.9 %** against Rule-Based. This is reported honestly; the earlier figure
-rested on a demand charge that does not exist.
-
----
+**No libraries were added or removed.** The back end has used the Python standard library
+only throughout, and still does. The optimiser's algorithm, the billing model and the PV
+model are unchanged since Assignment 2.
 
 ## 10. Technical problems encountered
 
@@ -450,21 +456,33 @@ rested on a demand charge that does not exist.
 
 ## 11. Week-by-week log (Weeks 9–12)
 
-> **[CONFIRM — adjust dates and detail to match what you actually did]**
-> Draft reconstructed from the development history:
+**Timeline basis.** Assignment 2 was the **Week 8 Stage Gate, submitted 2 December 2026**.
+Assignment 2's own plan places the dashboard build in "Weeks 9–12" and the defence in
+"Week 13". Weeks 9–12 are therefore the **implementation phase running from the Assignment 2
+submission to the final hand-over**, i.e. roughly **2–13 December 2026** — a compressed
+schedule, not four calendar weeks. The log below uses week numbers rather than invented
+calendar dates, because the course's week numbering and the submission dates do not line up
+cleanly and a wrong date is worse than no date.
 
-| Week | Activity | Outcome |
+| Week | Activity | Evidence / outcome |
 |---|---|---|
-| **9** | Acquired and validated the three data sources; built `01_build_dataset.py`; resolved the PVGIS no-power-column problem and implemented the NOCT temperature model | `microgrid_24h_dataset.csv` produced and locked for the team |
-| **10** | Built `02_simulate_ems.py`: battery physics, three control strategies, first billing model; found and fixed the UCI interval-END timestamp bug | Three scenarios running end to end |
-| **11** | Verified the tariff against the official SEC schedule, found and corrected the demand-charge and time-of-use errors; rewrote the billing model; upgraded the optimiser with look-ahead charging; ran the battery-sizing sensitivity that led to the 500 kWh spec | Corrected headline numbers; 500 kWh spec agreed with Mohanad |
-| **12** | Added `03_benchmark.py` and ran the 30-trial timing test; set up the Git repository with README and documentation; produced the interface contract and handed the dispatch file to Mohanad and Rida | Repository ready; all deliverables handed over |
+| **9** | Assignment 2 (Week 8 Stage Gate) completed and submitted. CSV/JSON interface schemas frozen so the dashboard and the electrical verification could be built against a stable contract — this was the mitigation recorded in the Assignment 2 risk register. | ✅ `Team17_Assignment2_Analysis.pdf`, 2 Dec 2026 |
+| **10** | **[CONFIRM]** Implementation of the data pipeline and optimiser against the frozen schemas; coordination with Mohanad on the electrical verification inputs and with Ridha on the dashboard's data needs. | ❓ no dated artefact — confirm what you actually did |
+| **11** | **[CONFIRM]** End-to-end integration testing was the Week 11 commitment in the Assignment 2 risk register. | ❓ confirm whether this happened in Week 11 as planned, or slipped |
+| **12** | Final implementation and hand-over: completed `01_build_dataset.py` and `02_simulate_ems.py`; wrote `03_benchmark.py` and ran the 30-trial timing test; wrote `04_make_figures.py` and produced the three report figures; published the public GitHub repository with full documentation and verified it by cold-cloning it; found and corrected the tariff defect and placeholder data inside the dashboard's embedded simulation. | ✅ repository commits, 11 Dec 2026 |
 
-**Delays:** the tariff correction in Week 11 required reworking the billing model and
-regenerating every result and document. It was absorbed within the week and did not delay
-the handover. **[CONFIRM]**
+### Delays and their causes
 
----
+**[CONFIRM — this is the part that needs your honest input.]** The verifiable record shows
+Assignment 2 on 2 December and the final implementation on 11 December, with no dated
+artefacts in between. If the middle of the period was slower than planned — other coursework,
+waiting on data, waiting on a teammate — say so and give the reason. A log that records a
+delay and explains it is normal engineering practice and reads as honest. A log that shows
+smooth continuous progress with no evidence behind it is the one that invites questions.
+
+One delay is documented and real: the **dashboard tariff defect was not found until Week 12**,
+because the written tariff model in Assignment 2 was correct and it was assumed the
+dashboard's embedded simulation matched it. It did not. The lesson is recorded in §12.
 
 ## 12. Risk status
 
