@@ -1,70 +1,68 @@
-Mohanad — all 12 points done. Commit `7d9692d`, pushed.
+Mohanad — all done. Commit `4f03677`, pushed.
 
-**Golden rule respected:** `outputs/` and `data/` were not touched. Verified with
-`git status --porcelain outputs data` → empty. The 22:19 frozen numbers
-(6.7121 ± 0.2470 ms, n=30, load 2.83) are exactly as they were. Only the three
-permitted files changed.
+**Repo:** https://github.com/Yacine-mostafa/IDP
 
----
-
-**The five acceptance conditions — checked, not assumed**
-
-**1. outputs/ and data/ unchanged** — PASS. Not one byte.
-
-**2. Served over http, DevTools** — PASS.
-- 0 console errors, 0 404s (inline SVG favicon added; the missing resource was the favicon)
-- Default view shows: `773.42 / 486.89 / 462.90`, `282.00 / 203.91 / 121.48 kW`,
-  `196.4 A / 199 A (2.6 A, 1.33%)`, `8,756 SAR/year`, `6.7 ± 0.2 ms`
-- Checked with word-boundary regex, not substring: **none** of `121.8`, `462.8`,
-  `486.8`, `204.0`, "Peak Charge", "Peak Demand" appear anywhere, on any tab
-
-**3. Tabs, sliders, Reset** — PASS. All three tabs switch cleanly. Moving the
-battery slider to 650 kWh flips the badge to "Interactive Sensitivity Mode
-(Browser Estimate)" and the bill moves to 449.16; Reset restores 500 kWh,
-462.90 SAR and the "Verified Frozen Python Outputs" badge.
-
-**4. Mobile 390×844** — PASS. `scrollWidth === 390`, zero horizontal overflow.
-All six KPI cards end at y=826 (viewport 844), so savings, peak and breaker are
-above the fold; the sliders start at y=850, below it.
-
-**5. README.md and run_all.sh** — PASS. Figures read verbatim from
-`benchmark_30_trials.csv`. `uname -s` now sets the OS name, so Linux prints
-"aarch64 Linux".
+`git status --porcelain outputs data` → **empty**. The 22:19 frozen run is untouched;
+no Python was run.
 
 ---
 
-**The data-loading fix (your biggest point, and you were right)**
+**The five acceptance conditions — verified in headless Chromium over HTTP**
 
-The page now `fetch()`es `../outputs/results_summary.json`,
-`hourly_dispatch_ai.csv` and `benchmark_30_trials.csv` when served over http —
-confirmed in the Network tab, all three 200 OK, and the badge reads "loaded from
-outputs/". For `file://` there is a verbatim embedded copy. **I tested both
-paths; they give identical figures to the last decimal.**
-
-One subtlety worth knowing: the embedded copy stores full float precision
-(`1940.1499999999999`), not rounded values. My first attempt rounded to four
-decimals and the grid total then displayed as 1940.2 instead of 1940.1 — the
-exact 0.1 kWh discrepancy you flagged. It is now 1940.1 in both modes.
+1. **outputs/ and data/ unchanged** — PASS, not one byte.
+2. **0 console errors, 0 HTTP 4xx/5xx** — PASS.
+3. **Reset works on Tab 1 and Tab 3** — PASS. Tab 1: moving a slider flips the badge to
+   "Interactive Sensitivity Mode", Reset restores "Verified Frozen Python Outputs
+   (loaded from outputs/)". Tab 3: editing a score changes C1 to 3.65, Reset restores 4.85.
+4. **Banned strings** — zero occurrences of `121.8`, `462.8`, `486.8`, `204.0`,
+   "Peak Charge", "Peak Demand", "Assignment 1", "Assignment 2", "Pandapower",
+   "Tariff-arbitrage", `[S1]`–`[S4]`. Checked with word-boundary regex across all three tabs,
+   not substring — `486.8` as a substring of the correct `486.89` is not a match.
+5. **Mobile 390×844** — PASS. `scrollWidth === 390`, zero horizontal overflow, and all six
+   KPI cards *including* their bottom `Target:` lines now end at **y = 744**, a full 100 px
+   inside the fold. Previously they ran to 895.
 
 ---
 
-**Three corrections**
+**Decision matrix — your numbers, checked**
 
-**a)** Annualised vs Grid-Only is **113,340 SAR**, not 113,341.
-310.52 × 365 = 113,339.8. Both figures are now labelled by basis so neither can
-be misread.
+| Criterion | W | C1 | C2 | C3 |
+|---|---|---|---|---|
+| Peak Shaving & Cost Savings | 30% | 5 → 1.50 | 3 → 0.90 | 4 → 1.20 |
+| SEC Tariff & Breaker-Band Adaptability | 20% | 5 → 1.00 | 2 → 0.40 | 3 → 0.60 |
+| Technical Feasibility & Speed | 15% | 4 → 0.60 | 5 → 0.75 | 3 → 0.45 |
+| Battery Safety Compliance | 15% | 5 → 0.75 | 4 → 0.60 | 5 → 0.75 |
+| Dashboard Usability | 10% | 5 → 0.50 | 2 → 0.20 | 4 → 0.40 |
+| Development Cost / BOM | 10% | 5 → 0.50 | 5 → 0.50 | 1 → 0.10 |
+| **TOTAL** | 100% | **4.85** | **3.35** | **3.50** |
 
-**b)** The benchmark column shows a value **only on the AI row**. The Python
-benchmark times the whole optimiser run, so printing it against the Baseline and
-Rule-Based rows would imply three separate measurements that do not exist.
+Every weighted product and all three totals check out. Banner reads exactly
+"+1.35 pts vs C3 · +1.50 pts vs C2".
 
-**c)** "Peak Demand (kW)" as a table heading and "Peak Demand Alert" were about
-the physical kW, not a tariff charge — so they were not wrong. I renamed them to
-"Peak Grid Import (kW)" and "Unmanaged Grid Draw Alert" anyway, because they are
-more precise and your check passes cleanly.
+---
 
-**One thing that is not an error:** the console shows a Tailwind *warning*
-("cdn.tailwindcss.com should not be used in production"). It is a warning, not an
-error, and it is expected for any CDN-based page. Zero errors, as required.
+**Two things you should know before this goes in**
 
-Ready for the clean screenshots whenever you are.
+**a) The −1.99% analytical feeder drop does not reconcile with the dashboard's own model.**
+I put the sentence in exactly as you wrote it, but I cannot reproduce that number from
+anything in the repo. The page's voltage model is `V = 1 − 0.00022·grid + 0.00014·solar +
+0.00008·battery`, which at the 121.48 kW AI peak gives **−2.67%**, not −1.99%. The simulated
+range 0.965–1.012 p.u. and the ±3.5% deviation are both correct and verified.
+
+If −1.99% comes from your own cable-impedance calculation, that is fine — but it is sitting
+one line above a chart built on a different basis, and Prof. Ajlouni may ask why they differ.
+Either tell me the basis so I can state it, or we drop the figure. **Your call, but it needs
+to be made before submission.**
+
+**b) Tightening the voltage criterion to ±5% is a change to a stated success criterion,**
+not a cosmetic edit. I applied it everywhere — KPI target, PASS threshold, Chart C band,
+R1 target. Our AI result (±3.5%) still passes comfortably, and the Baseline (±6.2%) now
+correctly shows red as a failure. Just make sure the written report says the same thing,
+or the report and the dashboard will disagree.
+
+**Confirmed from the data:** 118 kW charge figure is right (117.91 kW at 12:00, from
+`hourly_dispatch_ai.csv`).
+
+---
+
+**6. Cover details:** [YACINE — confirm your email and full name yourself]
