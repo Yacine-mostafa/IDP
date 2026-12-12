@@ -49,10 +49,15 @@ anything in the repo. The page's voltage model is `V = 1 − 0.00022·grid + 0.0
 0.00008·battery`, which at the 121.48 kW AI peak gives **−2.67%**, not −1.99%. The simulated
 range 0.965–1.012 p.u. and the ±3.5% deviation are both correct and verified.
 
-If −1.99% comes from your own cable-impedance calculation, that is fine — but it is sitting
-one line above a chart built on a different basis, and Prof. Ajlouni may ask why they differ.
-Either tell me the basis so I can state it, or we drop the figure. **Your call, but it needs
-to be made before submission.**
+**I have left the figure in**, exactly as you wrote it — it is live in the dashboard now and
+in the screenshots attached. But it is sitting one line above a chart built on a different
+basis, and Prof. Ajlouni may ask why the two disagree.
+
+So, one question back to you: **where does −1.99% come from?** If it is your own
+cable-impedance calculation, send me the basis in one line and I will state it on the card so
+the difference is explained rather than looking like an inconsistency. If it was an estimate,
+say so and I will swap in the −2.67% the model actually produces. Either way I need your
+answer before this is submitted — it is the only open item left on my side.
 
 **b) Tightening the voltage criterion to ±5% is a change to a stated success criterion,**
 not a cosmetic edit. I applied it everywhere — KPI target, PASS threshold, Chart C band,
