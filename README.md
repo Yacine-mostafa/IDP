@@ -1,6 +1,6 @@
 # Digital Twin Smart Microgrid EMS — Data & AI Optimisation Workstream
 
-**Course project — Assignment 3 (final report)**
+**Course project — final report**
 **Workstream owner:** Yacine Elkeikeli — AI & Data (back-end, data pipeline, optimiser)
 
 A 24-hour energy-management simulation for a Riyadh industrial facility with rooftop PV and
@@ -22,6 +22,19 @@ controller on both electricity cost and peak demand.
 - **AI vs Grid-only (S2 vs S0):** −310.52 SAR/day (**−40.15 %**), peak **−56.92 %** ≈ **113,340 SAR/year**
 - **Breaker safety margin:** 196.4 A against the 199 A band limit — **2.6 A (1.33 %) margin**, PASS
 - **System parameters:** 400 V three-phase, PF 0.893, battery round-trip efficiency **92.16 %** (0.96 × 0.96)
+- **Voltage criterion:** **±5 % SEC/IEC** (tightened from the initial ±20 % project limit). Simulated
+  bus voltage stays within 0.965–1.012 p.u., a ±3.5 % deviation.
+
+### The three concepts compared
+
+| | Concept | Nature |
+|---|---|---|
+| **C1** | AI Digital Twin decision-support system | software only — this repository |
+| **C2** | Traditional rule-based controller (fixed 12:00–17:00 window) | software only |
+| **C3** | Commercial hardware EMS / PLC | purchased hardware |
+
+The dashboard's third tab scores all three against six weighted criteria (1–5 scale).
+C1 wins at 4.85 / 5.00, against 3.50 for C3 and 3.35 for C2.
 
 ### Execution time
 

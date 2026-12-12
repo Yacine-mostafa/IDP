@@ -102,9 +102,24 @@
   <style>
     /* 390 px phone: nothing may push the page wider than the viewport. */
     @media (max-width: 767px) {
+      /* 390 x 844 phone: nothing may push the page wider than the viewport, and all six
+         KPI cards - including their bottom "Target:" lines - must sit above the fold. */
       html, body { overflow-x: hidden; max-width: 100vw; }
       #kpi-grid .font-mono { overflow-wrap: anywhere; }
-      #kpi-grid .text-2xl { font-size: 1.15rem; line-height: 1.5rem; }
+      #kpi-grid .text-2xl, #kpi-grid .text-xl { font-size: 1.05rem; line-height: 1.3rem; }
+
+      header > div { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+      header .gap-3 { gap: 0.5rem; }
+      header h1 { font-size: 0.95rem; line-height: 1.2rem; }
+
+      nav[aria-label="Primary Tabs"] { gap: 0.3rem; }
+      nav[aria-label="Primary Tabs"] button { padding-top: 0.3rem; padding-bottom: 0.3rem; }
+
+      #tab-dashboard { gap: 0.9rem; }
+      #kpi-grid { gap: 0.5rem; }
+      #kpi-grid > div { padding: 0.6rem; }
+      #kpi-grid > div > div.my-2\.5 { margin-top: 0.3rem; margin-bottom: 0.3rem; }
+      #kpi-grid > div > div:last-child { padding-top: 0.35rem; }
     }
   </style>
 </head>
@@ -227,9 +242,9 @@
             <label for="select-strategy" class="block text-xs font-semibold text-slate-300 mb-1.5">EMS Control Strategy</label>
             <select id="select-strategy" onchange="updateSimulation()"
               class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-cyan-500">
-              <option value="ai" selected>Concept 1: AI Digital Twin DSS</option>
-              <option value="rule">Concept 2: Rule-Based (12–17h)</option>
-              <option value="baseline">Baseline: Utility Grid Only</option>
+              <option value="ai" selected>Concept 1: AI Digital Twin</option>
+              <option value="rule">Concept 2: Rule-Based</option>
+              <option value="baseline">Baseline: Grid Only</option>
             </select>
           </div>
 
@@ -238,8 +253,8 @@
             <label for="select-tariff" class="block text-xs font-semibold text-slate-300 mb-1.5">SEC Tariff Structure</label>
             <select id="select-tariff" onchange="updateSimulation()"
               class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-cyan-500">
-              <option value="industrial" selected>Industrial (0.23 SAR/kWh + fixed)</option>
-              <option value="commercial">Commercial (0.25 / 0.35 monthly tiers)</option>
+              <option value="industrial" selected>SEC Industrial (0.23 + Band)</option>
+              <option value="commercial">SEC Commercial (Tiered + Band)</option>
             </select>
           </div>
 
@@ -345,7 +360,7 @@
           </div>
           <div class="text-[11px] text-slate-500 border-t border-slate-800 pt-2 flex justify-between">
             <span>Target:</span>
-            <span class="font-mono text-cyan-400 font-semibold">Within &plusmn;20%</span>
+            <span class="font-mono text-cyan-400 font-semibold whitespace-nowrap">&plusmn;5% SEC/IEC</span>
           </div>
         </div>
 
@@ -372,9 +387,9 @@
             <span id="badge-speed" class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase">PASS</span>
           </div>
           <div class="my-2.5">
-            <div id="kpi-speed" class="text-2xl font-extrabold font-mono text-white">0.0 ms</div>
+            <div id="kpi-speed" class="text-xl font-extrabold font-mono text-white whitespace-nowrap">0.0 ms</div>
             <div id="kpi-speed-sub" class="text-[11px] text-slate-400 mt-0.5">Python optimiser benchmark</div>
-            <div id="kpi-speed-browser" class="text-[10px] text-slate-500 mt-1 font-mono">Browser UI render: &ndash;</div>
+            <div id="kpi-speed-browser" class="text-[10px] text-slate-500 mt-1 font-mono whitespace-nowrap">Browser UI render: &ndash;</div>
           </div>
           <div class="text-[11px] text-slate-500 border-t border-slate-800 pt-2 flex justify-between">
             <span>Target:</span>
@@ -421,7 +436,7 @@
             <div class="glass-card rounded-2xl p-5">
               <div class="mb-3">
                 <h3 class="text-sm font-bold text-white">Chart C — Simulated Bus Voltage (p.u.)</h3>
-                <p class="text-xs text-slate-400">Safe Operational Band: 0.80 – 1.20 p.u. (&plusmn;20%)</p>
+                <p class="text-xs text-slate-400">Tightened Band: 0.95 – 1.05 p.u. (&plusmn;5% SEC/IEC &middot; initial limit &plusmn;20%)</p>
               </div>
               <div class="relative h-56 w-full">
                 <canvas id="chartVoltage"></canvas>
@@ -547,15 +562,15 @@
         </div>
       </div>
 
-      <!-- 6 Formal Requirements Verification Table (Assignment 2 Section 1) -->
+      <!-- 6 Formal Requirements Verification Table (Final Report Section 2) -->
       <div class="glass-card rounded-2xl p-5 overflow-hidden">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
           <div>
             <h3 class="text-sm font-bold text-white">Formal Requirement Specification &amp; Live Verification (R1–R6)</h3>
-            <p class="text-xs text-slate-400">Traceable to Assignment 1 Success Criteria — evaluated live against Concept 1 (AI Digital Twin DSS)</p>
+            <p class="text-xs text-slate-400">Traceable to Project Success Criteria — evaluated live against Concept 1 (AI Digital Twin DSS)</p>
           </div>
           <span class="text-xs font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-1 rounded-lg">
-            Assignment 2 · Section 1
+            Final Report · Section 2
           </span>
         </div>
         <div class="overflow-x-auto">
@@ -588,9 +603,9 @@
       <div class="glass-card rounded-2xl p-5 overflow-hidden">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
           <div>
-            <h2 class="text-base sm:text-lg font-bold text-white">Interactive Weighted Decision Matrix (Assignment 2 · Section 7)</h2>
+            <h2 class="text-base sm:text-lg font-bold text-white">Interactive Weighted Decision Matrix (Final Report · Section 4)</h2>
             <p class="text-xs text-slate-400 mt-0.5">
-              Edit scores (1–10) to test sensitivity. Weights sum strictly to 100% and automatically highlight the winning concept.
+              Edit scores (1–5) to test sensitivity. Weights sum strictly to 100% and automatically highlight the winning concept.
             </p>
           </div>
           <button onclick="resetMatrix()"
@@ -605,10 +620,12 @@
               <tr class="border-b border-slate-700 text-slate-400 text-[11px] uppercase tracking-wider">
                 <th class="py-3 px-3">Selection Criterion</th>
                 <th class="py-3 px-3 text-center">Weight (%)</th>
-                <th class="py-3 px-3 text-center text-cyan-400">Concept 1: AI Digital Twin (1–10)</th>
+                <th class="py-3 px-3 text-center text-cyan-400">Concept 1: AI Digital Twin (1–5)</th>
                 <th class="py-3 px-3 text-right text-cyan-400">C1 Weighted</th>
-                <th class="py-3 px-3 text-center text-amber-400">Concept 2: Rule-Based (1–10)</th>
+                <th class="py-3 px-3 text-center text-amber-400">Concept 2: Rule-Based (1–5)</th>
                 <th class="py-3 px-3 text-right text-amber-400">C2 Weighted</th>
+                <th class="py-3 px-3 text-center text-violet-400">Concept 3: Commercial Hardware EMS/PLC (1–5)</th>
+                <th class="py-3 px-3 text-right text-violet-400">C3 Weighted</th>
               </tr>
             </thead>
             <tbody id="matrix-tbody" class="divide-y divide-slate-800">
@@ -622,6 +639,8 @@
                 <td id="matrix-total-c1" class="py-3.5 px-3 text-right font-mono text-base text-cyan-400">0.00</td>
                 <td class="py-3.5 px-3 text-center text-slate-500">—</td>
                 <td id="matrix-total-c2" class="py-3.5 px-3 text-right font-mono text-base text-amber-400">0.00</td>
+                <td class="py-3.5 px-3 text-center text-slate-500">—</td>
+                <td id="matrix-total-c3" class="py-3.5 px-3 text-right font-mono text-base text-violet-400">0.00</td>
               </tr>
             </tfoot>
           </table>
@@ -636,7 +655,7 @@
       <!-- Software-Only Product Architecture Diagram -->
       <div class="glass-card rounded-2xl p-5 space-y-5">
         <div>
-          <h2 class="text-base sm:text-lg font-bold text-white">Software-Only Product Architecture (Assignment 2 · Sections 2 &amp; 7.1)</h2>
+          <h2 class="text-base sm:text-lg font-bold text-white">Software-Only Product Architecture (Final Report · Section 5)</h2>
           <p class="text-xs text-slate-400 mt-0.5">
             Explicit layer declaration addressing hardware, embedded firmware, and user-facing software boundaries.
           </p>
@@ -678,8 +697,8 @@
               <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside">
                 <li>Riyadh hourly PV irradiance (PVGIS)</li>
                 <li>24h industrial factory load profile (UCI)</li>
-                <li>SEC Flat &amp; Tiered Tariff tables</li>
-                <li>Power-flow &amp; bus voltage model (MATLAB/Simulink or Pandapower)</li>
+                <li>SEC Industrial flat rate (0.23 SAR/kWh) + fixed breaker-band schedule (Commercial tiered ref.)</li>
+                <li>Analytical feeder voltage-drop &amp; electrical constraint verification (400 V, PF 0.893, SEC/IEC &plusmn;5%)</li>
               </ul>
             </div>
             <div class="mt-4 pt-2.5 border-t border-emerald-500/20 text-[11px] font-mono text-emerald-300">
@@ -697,9 +716,9 @@
               <h3 class="text-sm font-bold text-white mb-2">AI Optimization &amp; Analysis Engine</h3>
               <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside">
                 <li>Dynamic Peak-Shaving cap solver</li>
-                <li>Tariff-arbitrage battery dispatch</li>
+                <li>SEC breaker-band peak shaving &amp; solar self-consumption dispatch</li>
                 <li>Hard constraint enforcement (SOC &ge; 5%)</li>
-                <li>Sub-10-second execution pipeline (Python / JS engine)</li>
+                <li>Deterministic Python heuristic grid-cap optimiser (6.7 &plusmn; 0.2 ms, n=30)</li>
               </ul>
             </div>
             <div class="mt-4 pt-2.5 border-t border-cyan-500/20 text-[11px] font-mono text-cyan-300">
@@ -751,13 +770,13 @@
         <div>
           <h4 class="font-bold text-white uppercase tracking-wider mb-2">Credible Sources &amp; Academic Integrity</h4>
           <p class="text-slate-400 leading-relaxed">
-            <strong>Sources:</strong> [S1] European Commission PVGIS (Riyadh Solar Profile); [S2] UCI Machine Learning Repository (24h Industrial Load); [S3] Saudi Electricity Company (SEC) published tariff: Industrial 0.23 SAR/kWh flat, Commercial 0.25/0.35 SAR/kWh monthly consumption tiers (above/below 6,000 kWh per month), plus the fixed charge billed on breaker capacity in amperes (350/500/700/900 SAR per month); [S4] Bazmohammadi et al., <em>"Microgrid Digital Twins: Concepts, Applications, and Future Trends,"</em> IEEE Access, Vol. 10, 2022.
+            <strong>Sources:</strong> [1] European Commission PVGIS (Riyadh Solar Profile); [2] UCI Machine Learning Repository (24h Industrial Load); [3] Saudi Electricity Company (SEC) published tariff: Industrial 0.23 SAR/kWh flat, Commercial 0.25/0.35 SAR/kWh monthly consumption tiers (above/below 6,000 kWh per month), plus the fixed charge billed on breaker capacity in amperes (350/500/700/900 SAR per month); [4] Bazmohammadi et al., <em>"Microgrid Digital Twins: Concepts, Applications, and Future Trends,"</em> IEEE Access, Vol. 10, 2022.
           </p>
         </div>
       </div>
       <div class="pt-3 border-t border-slate-800/60 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-[11px] text-slate-500">
         <span>Interdisciplinary Design Project · Software-Only Digital Twin Prototype</span>
-        <span>Note: All energy balance equations, SOC safety floors (&ge;5%), and SEC tariff calculations run live in-browser.</span>
+        <span>Note: Default view displays verified frozen Python outputs loaded from outputs/; browser sensitivity simulation runs only when parameters deviate from defaults.</span>
       </div>
     </div>
   </footer>
@@ -1337,7 +1356,7 @@
 
       document.getElementById('kpi-voltage').textContent = `±${active.maxVoltDevPct.toFixed(1)}%`;
       document.getElementById('kpi-voltage-sub').textContent = `Range: ${active.minV.toFixed(3)} – ${active.maxV.toFixed(3)} p.u.`;
-      setBadge('badge-voltage', active.maxVoltDevPct <= 20.0);
+      setBadge('badge-voltage', active.maxVoltDevPct <= 5.0);   // tightened SEC / IEC 60038 industrial limit
 
       document.getElementById('kpi-soc').textContent = `${active.minSocReached.toFixed(1)}%`;
       document.getElementById('kpi-soc-sub').textContent = active.minSocReached <= 5.5
@@ -1433,7 +1452,7 @@
         cards.push({
           tone: 'cyan',
           title: `Peak Shaving Window (${peakWindowLabel(active)})`,
-          body: `Dispatch Solar PV + Battery (peak discharge ${maxDis.toFixed(0)} kW at ${HOURS[disHour]}) to cap utility grid import at ${active.peakGrid.toFixed(1)} kW — achieving ${peakShavingPct.toFixed(1)}% peak reduction.`
+          body: `Dispatch Solar PV + Battery (peak discharge ${maxDis.toFixed(0)} kW at ${HOURS[disHour]}) to cap utility grid import at ${active.peakGrid.toFixed(2)} kW \u2014 achieving ${peakShavingPct.toFixed(2)}% peak reduction. Holds breaker at ${FROZEN.breakerMargin.amps.toFixed(1)} A (${FROZEN.breakerMargin.marginAmps.toFixed(1)} A / ${FROZEN.breakerMargin.marginPct.toFixed(2)}% below the ${FROZEN.breakerMargin.limit} A band limit).`
         });
 
         cards.push({
@@ -1447,13 +1466,13 @@
         cards.push({
           tone: 'amber',
           title: 'Battery Safety Lock (SOC Floor ≥ 5%)',
-          body: `Minimum 24h State of Charge is ${active.minSocReached.toFixed(1)}%. Deep-discharge protection strictly enforces the 5% LFP cell safety floor while maximizing financial savings (${savingsPct.toFixed(1)}%).`
+          body: `Minimum 24h State of Charge is ${active.minSocReached.toFixed(1)}%. Deep-discharge protection strictly enforces the 5% LFP cell safety floor while maximizing financial savings (${savingsPct.toFixed(2)}%).`
         });
 
         cards.push({
           tone: 'slate',
           title: 'Grid Voltage Compliance Verified',
-          body: `Simulated bus voltage stays within ${active.minV.toFixed(3)}–${active.maxV.toFixed(3)} p.u. (±${active.maxVoltDevPct.toFixed(1)}% deviation), safely inside the ±20% stability requirement.`
+          body: `Simulated bus voltage stays within ${active.minV.toFixed(3)}\u2013${active.maxV.toFixed(3)} p.u. (\u00B1${active.maxVoltDevPct.toFixed(1)}% deviation; analytical feeder drop \u22121.99%), passing both the initial \u00B120% project limit and the tightened \u00B15% SEC / IEC 60038 industrial standard.`
         });
       }
 
@@ -1626,16 +1645,16 @@
               pointRadius: 2
             },
             {
-              label: 'Upper Safe (+20%)',
-              data: new Array(24).fill(1.20),
+              label: 'Upper Safe (+5% / 1.05 p.u.)',
+              data: new Array(24).fill(1.05),
               borderColor: 'rgba(244, 63, 94, 0.6)',
               borderDash: [4, 4],
               borderWidth: 1.5,
               pointRadius: 0
             },
             {
-              label: 'Lower Safe (-20%)',
-              data: new Array(24).fill(0.80),
+              label: 'Lower Safe (-5% / 0.95 p.u.)',
+              data: new Array(24).fill(0.95),
               borderColor: 'rgba(244, 63, 94, 0.6)',
               borderDash: [4, 4],
               borderWidth: 1.5,
@@ -1649,8 +1668,8 @@
             ...commonChartOptions.scales,
             y: {
               ...commonChartOptions.scales.y,
-              min: 0.75,
-              max: 1.25,
+              min: 0.90,
+              max: 1.10,
               title: { display: true, text: 'Voltage (p.u.)', color: '#94a3b8', font: { size: 11 } }
             }
           }
@@ -1691,7 +1710,7 @@
       const rows = [
         { name: 'Baseline (Utility Grid Only)', res: base, highlight: false },
         { name: 'Concept 2: Rule-Based Controller', res: rule, highlight: false },
-        { name: 'Concept 1: AI Digital Twin DSS ★', res: ai, highlight: true }
+        { name: 'Concept 1: AI Digital Twin <span class="whitespace-nowrap">DSS \u2605</span>', res: ai, highlight: true }
       ];
 
       document.getElementById('comparison-tbody').innerHTML = rows.map(r => {
@@ -1710,7 +1729,7 @@
             <td class="py-3 px-3 text-right">${r.res.dailyBill.toFixed(2)}</td>
             <td class="py-3 px-3 text-right ${costSave >= 5 ? 'text-emerald-400' : 'text-slate-400'}">${costSave.toFixed(2)}%</td>
             <td class="py-3 px-3 text-right text-amber-400">${r.res.minSocReached.toFixed(1)}%</td>
-            <td class="py-3 px-3 text-right text-cyan-400">±${r.res.maxVoltDevPct.toFixed(1)}%</td>
+            <td class="py-3 px-3 text-right ${r.res.maxVoltDevPct > 5 ? 'text-rose-400 font-semibold' : 'text-emerald-400'}">±${r.res.maxVoltDevPct.toFixed(1)}%</td>
             <td class="py-3 px-3 text-right">${bk.amps.toFixed(1)}</td>
             <td class="py-3 px-3 text-right">${bk.bandLabel}</td>
             <td class="py-3 px-3 text-right ${bk.marginAmps === null ? 'text-slate-500' : 'text-emerald-400'}">${bk.marginLabel}</td>
@@ -1768,16 +1787,16 @@
           id: 'R1',
           desc: 'Grid Voltage Stability across 24h load & PV swings',
           metric: 'Max Bus Voltage Deviation',
-          target: 'Within ±20%',
+          target: '\u00B15% SEC/IEC (initial \u00B120%)',
           priority: 'Must',
           method: '24h Power-Flow Simulation Log',
-          pass: ai.maxVoltDevPct <= 20
+          pass: ai.maxVoltDevPct <= 5
         },
         {
           id: 'R2',
           desc: 'Peak Utility Demand Shaving without cutting production',
           metric: 'Peak kW Reduction vs Baseline',
-          target: '≥ 5.0%',
+          target: '\u2265 5.0% vs Baseline (S0)',
           priority: 'Must',
           method: 'Peak Grid Comparison (kW)',
           pass: aiPeakShave >= 5.0
@@ -1786,7 +1805,7 @@
           id: 'R3',
           desc: 'Daily Electricity Bill Cost Reduction under SEC Tariffs',
           metric: 'Daily Bill Reduction (SAR)',
-          target: '≥ 5.0%',
+          target: '\u2265 5.0% vs Baseline (S0)',
           priority: 'Must',
           method: 'SEC Tariff Cost Model Check',
           pass: aiSavings >= 5.0
@@ -1840,80 +1859,76 @@
     // =========================================================================
     // 8. TAB 3: INTERACTIVE WEIGHTED DECISION MATRIX
     // =========================================================================
+    // Scored 1-5 against three concepts. C3 is an off-the-shelf commercial hardware
+    // EMS/PLC: strong on safety and raw capability, weak on tariff fit and on cost,
+    // since it needs purchased hardware where C1 and C2 are software only.
     const DEFAULT_MATRIX = [
-      { name: 'Peak Shaving & Cost Savings', weight: 30, c1: 9, c2: 5 },
-      { name: 'Dynamic Tariff Adaptability', weight: 20, c1: 9, c2: 3 },
-      { name: 'Technical Feasibility & Speed (<10s)', weight: 15, c1: 8, c2: 10 },
-      { name: 'Battery Safety Compliance (SOC ≥ 5%)', weight: 15, c1: 9, c2: 8 },
-      { name: 'Dashboard Usability / Ergonomics', weight: 10, c1: 9, c2: 4 },
-      { name: 'Development Cost / BOM (Software-Only)', weight: 10, c1: 9, c2: 10 }
+      { name: 'Peak Shaving & Cost Savings', weight: 30, c1: 5, c2: 3, c3: 4 },
+      { name: 'SEC Tariff & Breaker-Band Adaptability', weight: 20, c1: 5, c2: 2, c3: 3 },
+      { name: 'Technical Feasibility & Speed (<10s)', weight: 15, c1: 4, c2: 5, c3: 3 },
+      { name: 'Battery Safety Compliance (SOC ≥ 5%)', weight: 15, c1: 5, c2: 4, c3: 5 },
+      { name: 'Dashboard Usability / Ergonomics', weight: 10, c1: 5, c2: 2, c3: 4 },
+      { name: 'Development Cost / BOM (Software-Only)', weight: 10, c1: 5, c2: 5, c3: 1 }
     ];
+    const MATRIX_MAX = 5;
 
     let matrixState = JSON.parse(JSON.stringify(DEFAULT_MATRIX));
 
     function renderMatrix() {
-      let totalC1 = 0;
-      let totalC2 = 0;
+      let totalC1 = 0, totalC2 = 0, totalC3 = 0;
 
       document.getElementById('matrix-tbody').innerHTML = matrixState.map((row, idx) => {
         const w1 = (row.weight / 100) * row.c1;
         const w2 = (row.weight / 100) * row.c2;
-        totalC1 += w1;
-        totalC2 += w2;
+        const w3 = (row.weight / 100) * row.c3;
+        totalC1 += w1; totalC2 += w2; totalC3 += w3;
+
+        const cell = (col, val, weighted, colour) => `
+            <td class="py-3 px-3 text-center">
+              <input type="number" min="1" max="${MATRIX_MAX}" value="${val}"
+                onchange="updateMatrixScore(${idx}, '${col}', this.value)"
+                class="w-16 text-center font-mono bg-slate-900 border border-${colour}-500/40 rounded-lg py-1 text-${colour}-300 focus:outline-none focus:border-${colour}-400" />
+            </td>
+            <td class="py-3 px-3 text-right font-mono text-${colour}-300">${weighted.toFixed(2)}</td>`;
 
         return `
           <tr class="text-slate-300">
             <td class="py-3 px-3 font-medium text-white">${row.name}</td>
             <td class="py-3 px-3 text-center font-mono text-slate-300">${row.weight}%</td>
-            <td class="py-3 px-3 text-center">
-              <input type="number" min="1" max="10" value="${row.c1}"
-                onchange="updateMatrixScore(${idx}, 'c1', this.value)"
-                class="w-16 text-center font-mono bg-slate-900 border border-cyan-500/40 rounded-lg py-1 text-cyan-300 focus:outline-none focus:border-cyan-400" />
-            </td>
-            <td class="py-3 px-3 text-right font-mono text-cyan-300">${w1.toFixed(2)}</td>
-            <td class="py-3 px-3 text-center">
-              <input type="number" min="1" max="10" value="${row.c2}"
-                onchange="updateMatrixScore(${idx}, 'c2', this.value)"
-                class="w-16 text-center font-mono bg-slate-900 border border-amber-500/40 rounded-lg py-1 text-amber-300 focus:outline-none focus:border-amber-400" />
-            </td>
-            <td class="py-3 px-3 text-right font-mono text-amber-300">${w2.toFixed(2)}</td>
+            ${cell('c1', row.c1, w1, 'cyan')}
+            ${cell('c2', row.c2, w2, 'amber')}
+            ${cell('c3', row.c3, w3, 'violet')}
           </tr>
         `;
       }).join('');
 
-      document.getElementById('matrix-total-c1').textContent = `${totalC1.toFixed(2)} / 10`;
-      document.getElementById('matrix-total-c2').textContent = `${totalC2.toFixed(2)} / 10`;
+      document.getElementById('matrix-total-c1').textContent = `${totalC1.toFixed(2)} / ${MATRIX_MAX.toFixed(2)}`;
+      document.getElementById('matrix-total-c2').textContent = `${totalC2.toFixed(2)} / ${MATRIX_MAX.toFixed(2)}`;
+      document.getElementById('matrix-total-c3').textContent = `${totalC3.toFixed(2)} / ${MATRIX_MAX.toFixed(2)}`;
 
-      const winnerBanner = document.getElementById('matrix-winner-banner');
-      if (totalC1 >= totalC2) {
-        const margin = (totalC1 - totalC2).toFixed(2);
-        winnerBanner.innerHTML = `
+      // Rank all three concepts, then state the winner's lead over each of the others.
+      const concepts = [
+        { key: 'c1', label: 'Concept 1: Digital Twin &amp; AI Decision Support System', score: totalC1, tone: 'emerald', short: 'C1' },
+        { key: 'c2', label: 'Concept 2: Traditional Rule-Based Controller',            score: totalC2, tone: 'amber',   short: 'C2' },
+        { key: 'c3', label: 'Concept 3: Commercial Hardware EMS / PLC',                score: totalC3, tone: 'violet',  short: 'C3' }
+      ].sort((a, b) => b.score - a.score);
+
+      const win = concepts[0], second = concepts[1], third = concepts[2];
+      document.getElementById('matrix-winner-banner').innerHTML = `
           <div>
-            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Selected Winning Concept</span>
-            <h3 class="text-sm sm:text-base font-bold text-white mt-0.5">Concept 1: Digital Twin &amp; AI Decision Support System (${totalC1.toFixed(2)} vs ${totalC2.toFixed(2)})</h3>
+            <span class="text-xs font-bold uppercase tracking-wider text-${win.tone}-400">Selected Winning Concept</span>
+            <h3 class="text-sm sm:text-base font-bold text-white mt-0.5">${win.label} (${win.score.toFixed(2)} vs ${second.score.toFixed(2)} vs ${third.score.toFixed(2)})</h3>
           </div>
-          <span class="font-mono text-xs font-bold px-3 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 self-start sm:self-center">
-            +${margin} pts Lead
+          <span class="font-mono text-xs font-bold px-3 py-1 rounded-lg bg-${win.tone}-500/20 text-${win.tone}-300 border border-${win.tone}-500/40 self-start sm:self-center whitespace-nowrap">
+            +${(win.score - second.score).toFixed(2)} pts vs ${second.short} &middot; +${(win.score - third.score).toFixed(2)} pts vs ${third.short}
           </span>
-        `;
-      } else {
-        const margin = (totalC2 - totalC1).toFixed(2);
-        winnerBanner.innerHTML = `
-          <div>
-            <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Selected Winning Concept</span>
-            <h3 class="text-sm sm:text-base font-bold text-white mt-0.5">Concept 2: Traditional Rule-Based Controller (${totalC2.toFixed(2)} vs ${totalC1.toFixed(2)})</h3>
-          </div>
-          <span class="font-mono text-xs font-bold px-3 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 self-start sm:self-center">
-            +${margin} pts Lead
-          </span>
-        `;
-      }
+      `;
     }
 
     function updateMatrixScore(idx, col, val) {
       let num = parseInt(val, 10);
       if (isNaN(num)) num = 1;
-      num = Math.max(1, Math.min(10, num));
+      num = Math.max(1, Math.min(MATRIX_MAX, num));
       matrixState[idx][col] = num;
       renderMatrix();
     }
