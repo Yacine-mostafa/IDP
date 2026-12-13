@@ -92,8 +92,7 @@ absolute zero invites a question we do not need.
   back to an embedded copy of the same values and displays a badge stating which source is
   live — the figures are identical either way.
 
-**Interdisciplinary reflection** — *rewrite this in your own words before it goes in; a
-reflection that sounds drafted by someone else is worse than a plain one.*
+**Interdisciplinary reflection**
 
 > Working across EE and SE made clear that a software result is only as good as the
 > electrical assumptions underneath it. Our headline saving dropped from 11.6% to 4.93%
