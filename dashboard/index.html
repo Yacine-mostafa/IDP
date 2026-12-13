@@ -1472,7 +1472,7 @@
         cards.push({
           tone: 'slate',
           title: 'Grid Voltage Compliance Verified',
-          body: `Simulated bus voltage stays within ${active.minV.toFixed(3)}\u2013${active.maxV.toFixed(3)} p.u. (\u00B1${active.maxVoltDevPct.toFixed(1)}% deviation; analytical feeder drop \u22121.99%), passing both the initial \u00B120% project limit and the tightened \u00B15% SEC / IEC 60038 industrial standard.`
+          body: `Simulated linear bus-voltage proxy stays within ${active.minV.toFixed(3)}\u2013${active.maxV.toFixed(3)} p.u. (\u00B1${active.maxVoltDevPct.toFixed(1)}%); a separate 3-phase feeder-impedance verification (500 kVA 13.8/0.4 kV transformer + 150 m 4\u00D7240 mm\u00B2 Cu XLPE, R_tot = 0.01451 \u03A9, X_tot = 0.02335 \u03A9, PF = 0.893) gives \u22121.99% maximum drop (392.02 V) \u2014 both passing the initial \u00B120% limit and the tightened \u00B15% SEC / IEC 60038 standard.`
         });
       }
 
