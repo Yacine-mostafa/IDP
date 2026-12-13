@@ -1,73 +1,52 @@
-Mohanad — all done. Commit `4f03677`, pushed.
+Mohanad — done. Commit `e24eb26`, pushed.
 
 **Repo:** https://github.com/Yacine-mostafa/IDP
 
-`git status --porcelain outputs data` → **empty**. The 22:19 frozen run is untouched;
-no Python was run.
+`git status --porcelain outputs data` → **empty**. No Python was run. The 22:19 Terminal
+capture, Tab 2, Tab 3 and Mobile are all unchanged — only Tab 1 was recaptured.
 
 ---
 
-**The five acceptance conditions — verified in headless Chromium over HTTP**
+**The voltage card now carries your basis, as written:**
 
-1. **outputs/ and data/ unchanged** — PASS, not one byte.
-2. **0 console errors, 0 HTTP 4xx/5xx** — PASS.
-3. **Reset works on Tab 1 and Tab 3** — PASS. Tab 1: moving a slider flips the badge to
-   "Interactive Sensitivity Mode", Reset restores "Verified Frozen Python Outputs
-   (loaded from outputs/)". Tab 3: editing a score changes C1 to 3.65, Reset restores 4.85.
-4. **Banned strings** — zero occurrences of `121.8`, `462.8`, `486.8`, `204.0`,
-   "Peak Charge", "Peak Demand", "Assignment 1", "Assignment 2", "Pandapower",
-   "Tariff-arbitrage", `[S1]`–`[S4]`. Checked with word-boundary regex across all three tabs,
-   not substring — `486.8` as a substring of the correct `486.89` is not a match.
-5. **Mobile 390×844** — PASS. `scrollWidth === 390`, zero horizontal overflow, and all six
-   KPI cards *including* their bottom `Target:` lines now end at **y = 744**, a full 100 px
-   inside the fold. Previously they ran to 895.
+> Simulated linear bus-voltage proxy stays within 0.965–1.012 p.u. (±3.5%); a separate
+> 3-phase feeder-impedance verification (500 kVA 13.8/0.4 kV transformer + 150 m 4×240 mm²
+> Cu XLPE, R_tot = 0.01451 Ω, X_tot = 0.02335 Ω, PF = 0.893) gives −1.99% maximum drop
+> (392.02 V) — both passing the initial ±20% limit and the tightened ±5% SEC / IEC 60038
+> standard.
 
----
+**I reproduced your derivation before putting it in.** From ΔV_LL = √3·I·(R·cosφ + X·sinφ)
+with your R_tot and X_tot, cosφ = 0.893 → sinφ = 0.450057, so R·cosφ + X·sinφ = 0.0234663 Ω:
 
-**Decision matrix — your numbers, checked**
+| Scenario | kW | I (A) | ΔV_LL (V) | Drop | V_min |
+|---|---|---|---|---|---|
+| S0 Grid-only | 282.00 | 455.80 | 18.53 | −4.63% | 381.47 V |
+| S1 Rule-Based | 203.91 | 329.58 | 13.40 | −3.35% | 386.60 V |
+| S2 AI | 121.48 | 196.35 | 7.98 | **−1.99%** | **392.02 V** |
 
-| Criterion | W | C1 | C2 | C3 |
-|---|---|---|---|---|
-| Peak Shaving & Cost Savings | 30% | 5 → 1.50 | 3 → 0.90 | 4 → 1.20 |
-| SEC Tariff & Breaker-Band Adaptability | 20% | 5 → 1.00 | 2 → 0.40 | 3 → 0.60 |
-| Technical Feasibility & Speed | 15% | 4 → 0.60 | 5 → 0.75 | 3 → 0.45 |
-| Battery Safety Compliance | 15% | 5 → 0.75 | 4 → 0.60 | 5 → 0.75 |
-| Dashboard Usability | 10% | 5 → 0.50 | 2 → 0.20 | 4 → 0.40 |
-| Development Cost / BOM | 10% | 5 → 0.50 | 5 → 0.50 | 1 → 0.10 |
-| **TOTAL** | 100% | **4.85** | **3.35** | **3.50** |
-
-Every weighted product and all three totals check out. Banner reads exactly
-"+1.35 pts vs C3 · +1.50 pts vs C2".
+All three match what you sent, to the digit. The currents also agree with the breaker
+figures already on the dashboard (455.8 / 329.6 / 196.4 A). So the two voltage numbers on
+that card are two models of the same feeder, not a contradiction — and the card now says
+which is which, which is exactly what was missing before.
 
 ---
 
-**Two things you should know before this goes in**
+**Status of everything else**
 
-**a) The −1.99% analytical feeder drop does not reconcile with the dashboard's own model.**
-I put the sentence in exactly as you wrote it, but I cannot reproduce that number from
-anything in the repo. The page's voltage model is `V = 1 − 0.00022·grid + 0.00014·solar +
-0.00008·battery`, which at the 121.48 kW AI peak gives **−2.67%**, not −1.99%. The simulated
-range 0.965–1.012 p.u. and the ±3.5% deviation are both correct and verified.
+- 0 console errors, 0 HTTP 4xx/5xx.
+- Reset verified again on Tab 1 and Tab 3.
+- Banned strings: still zero (`121.8`, `462.8`, `486.8`, `204.0`, "Peak Charge",
+  "Peak Demand", "Assignment 1/2", "Pandapower", "Tariff-arbitrage", `[S1]`–`[S4]`).
+- Mobile 390×844: all six KPI cards still end at y = 744, scrollWidth still 390. The longer
+  card text sits below the fold and did not push them.
 
-**I have left the figure in**, exactly as you wrote it — it is live in the dashboard now and
-in the screenshots attached. But it is sitting one line above a chart built on a different
-basis, and Prof. Ajlouni may ask why the two disagree.
-
-So, one question back to you: **where does −1.99% come from?** If it is your own
-cable-impedance calculation, send me the basis in one line and I will state it on the card so
-the difference is explained rather than looking like an inconsistency. If it was an estimate,
-say so and I will swap in the −2.67% the model actually produces. Either way I need your
-answer before this is submitted — it is the only open item left on my side.
-
-**b) Tightening the voltage criterion to ±5% is a change to a stated success criterion,**
-not a cosmetic edit. I applied it everywhere — KPI target, PASS threshold, Chart C band,
-R1 target. Our AI result (±3.5%) still passes comfortably, and the Baseline (±6.2%) now
-correctly shows red as a failure. Just make sure the written report says the same thing,
-or the report and the dashboard will disagree.
-
-**Confirmed from the data:** 118 kW charge figure is right (117.91 kW at 12:00, from
-`hourly_dispatch_ai.csv`).
+Noted on ±5%: you are documenting the tightening in the Requirements Change Log (Section 2)
+and both voltage models in Section 7. That closes my concern — the dashboard and the report
+will say the same thing.
 
 ---
 
-**6. Cover details:** [YACINE — confirm your email and full name yourself]
+**Screenshots attached:** Tab 1 Desktop (new), Tab 2 Desktop, Tab 3 Desktop, Mobile 390×844.
+Terminal 22:19 unchanged.
+
+**Cover details:** [YACINE — confirm your email and full name yourself]
